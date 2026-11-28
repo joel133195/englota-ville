@@ -289,6 +289,31 @@ h3 { font-size: 20px; margin: 18px 0 8px; }
 @media (max-width: 1100px) { .tb span { display: none; } .tb { min-width: 54px; } }
 @media (max-height: 700px) { :root { --top: 60px; --drawer: 116px; } .card { height: 96px; width: 94px; } .card svg { height: 66px; } #sac-tabs { grid-auto-rows: 44px; grid-template-columns: repeat(3, 46px); } }
 @media (orientation: portrait) { :root { --drawer: 150px; } .at-main { flex-direction: column; align-items: center; } .at-preview { position: static; } }
+
+/* tirelire */
+#goal { flex: none; border: 0; height: 54px; border-radius: 27px; background: #F3F0FF; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 4px; box-shadow: inset 0 -4px 0 #D0BFFF; }
+#goal .gic svg { width: 44px; height: 44px; display: block; }
+#goal .gtx { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+#goal .gbar { width: 88px; height: 12px; border-radius: 6px; background: #E5DBFF; overflow: hidden; display: block; }
+#goal .gbar i { display: block; height: 100%; background: linear-gradient(90deg, #B197FC, #F783AC); border-radius: 6px; transition: width .5s; }
+#goal b { font-size: 12px; font-weight: 900; color: #6741D9; white-space: nowrap; }
+#goal.ready { background: #FFF3BF; box-shadow: inset 0 -4px 0 #FFE066; animation: glow 1.4s infinite; }
+#goal.ready b { color: #E67700; }
+#goal.ready .gbar i { background: #51CF66; }
+.icard { position: relative; }
+.icard .pin { position: absolute; top: 6px; right: 8px; font-size: 22px; font-style: normal; }
+.goalline { color: #6741D9; font-size: 18px !important; font-weight: 800 !important; }
+/* noël */
+.rw.noel { background: #D3F9D8; color: #2B8A3E; }
+.tab.noeltab { background: #E6FCF5; }
+.tab.noeltab.on { background: #B2F2BB; box-shadow: inset 0 -4px 0 #51CF66; }
+.noel-locked { grid-column: 1 / -1; text-align: center; padding: 10px 20px 20px; }
+.noel-locked p { font-size: 19px; font-weight: 600; max-width: 560px; margin: 0 auto; }
+#snow { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; display: none; }
+#snow.on { display: block; }
+#snow i { position: absolute; top: -20px; background: #fff; border-radius: 50%; opacity: .9; animation: snowfall linear infinite; box-shadow: 0 0 4px rgba(255,255,255,.8); }
+@keyframes snowfall { to { transform: translate(var(--sx), 110vh); } }
+@media (max-width: 1100px) { #goal .gbar { width: 60px; } }
 </style>
 </head>
 <body>
@@ -317,6 +342,7 @@ h3 { font-size: 20px; margin: 18px 0 8px; }
   <div id="topbar">
     <button id="btn-map" class="tb" aria-label="Carte">🗺️<span>Carte</span></button>
     <div id="where"><span id="where-name">Englota Ville</span><span id="dots"></span></div>
+    <button id="goal" style="display:none" aria-label="Mon objectif"></button>
     <button id="btn-coins" aria-label="Mes pièces"></button>
     <button id="btn-missions" class="tb" aria-label="Missions">📋<span>Missions</span><i id="pend-badge" style="display:none"></i></button>
     <button id="btn-shop" class="tb" aria-label="Boutique">🛍️<span>Boutique</span></button>
@@ -327,6 +353,7 @@ h3 { font-size: 20px; margin: 18px 0 8px; }
   </div>
   <div id="main">
     <div id="stage"><div id="bg"></div><div id="objs"></div><div id="fx"></div></div>
+    <div id="snow"></div>
     <button id="arrow-l" class="arrow" aria-label="Pièce précédente">‹</button>
     <button id="arrow-r" class="arrow" aria-label="Pièce suivante">›</button>
   </div>
@@ -389,8 +416,9 @@ const SIZES = {
 };
 const CHAR_K = 1.6; // px logiques par unité
 
-function charGeom(size) {
-  const s = SIZES[size] || SIZES.kid;
+function charGeom(size, pose) {
+  let s = SIZES[size] || SIZES.kid;
+  if (pose === 'sit') s = { ...s, lh: Math.max(8, Math.round(s.lh * 0.38)) };
   const legTop = -s.lh;
   const torsoTop = legTop - s.th + 8;
   const hy = torsoTop - s.hr + 14;
@@ -485,7 +513,8 @@ function drawChar(look, wear, g, opts = {}) {
   // visage
   const ec = look.eyes || EYEC[0], brow = shade(hc, -0.2);
   o += L(`M ${-r * 0.5} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4) + L(`M ${r * 0.24} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4);
-  o += `<g class="eyes" style="animation-delay:${opts.blink || 0}s">` + E(-r * 0.37, hy + r * 0.07, r * 0.09, r * 0.125, ec) + E(r * 0.37, hy + r * 0.07, r * 0.09, r * 0.125, ec) + C(-r * 0.34, hy + r * 0.02, r * 0.035, '#fff') + C(r * 0.4, hy + r * 0.02, r * 0.035, '#fff') + '</g>';
+  if (opts.sleep) o += L(`M ${-r * 0.47} ${hy + r * 0.08} q ${r * 0.1} ${r * 0.09} ${r * 0.2} 0`, '#2B2B3A', 3) + L(`M ${r * 0.27} ${hy + r * 0.08} q ${r * 0.1} ${r * 0.09} ${r * 0.2} 0`, '#2B2B3A', 3);
+  else o += `<g class="eyes" style="animation-delay:${opts.blink || 0}s">` + E(-r * 0.37, hy + r * 0.07, r * 0.09, r * 0.125, ec) + E(r * 0.37, hy + r * 0.07, r * 0.09, r * 0.125, ec) + C(-r * 0.34, hy + r * 0.02, r * 0.035, '#fff') + C(r * 0.4, hy + r * 0.02, r * 0.035, '#fff') + '</g>';
   o += E(0, hy + r * 0.24, r * 0.075, r * 0.055, skDD, 'opacity=".55"');
   o += E(-r * 0.62, hy + r * 0.33, r * 0.17, r * 0.11, '#FF7F98', 'opacity=".45"') + E(r * 0.62, hy + r * 0.33, r * 0.17, r * 0.11, '#FF7F98', 'opacity=".45"');
   o += `<g class="mouth">` + P(`M ${-r * 0.17} ${hy + r * 0.37} Q 0 ${hy + r * 0.62} ${r * 0.17} ${hy + r * 0.37} Q 0 ${hy + r * 0.43} ${-r * 0.17} ${hy + r * 0.37} Z`, '#9C3A3A') + E(0, hy + r * 0.5, r * 0.075, r * 0.04, '#FF8FA3') + '</g>';
@@ -501,7 +530,12 @@ function drawChar(look, wear, g, opts = {}) {
 }
 
 function charSVG(ch, opts = {}) {
-  const g = charGeom(ch.look.size);
+  const pose = opts.pose;
+  const g = charGeom(ch.look.size, pose);
+  if (pose === 'lie') {
+    const inner = drawChar(ch.look, ch.wear, g, { ...opts, sleep: true });
+    return { svg: svgWrap(`${g.top} -50 ${g.H} 100`, `<g filter="url(#f-soft)"><g transform="rotate(-90)">${inner}</g></g>`), w: g.H * CHAR_K, h: 100 * CHAR_K, g };
+  }
   const inner = drawChar(ch.look, ch.wear, g, opts);
   return { svg: svgWrap(`-75 ${g.top} 150 ${g.H}`, `<g filter="url(#f-soft)">${inner}</g>`), w: 150 * CHAR_K, h: g.H * CHAR_K, g };
 }
@@ -522,6 +556,8 @@ const WEARABLES = {
   'robe-etoiles': { slot: 'body', front: ({ tw, th, torsoTop, legTop, lh }) => R(-tw / 2, torsoTop, tw, th, tw * 0.42, '#3B4BA8') + P(`M ${-tw / 2 + 2} ${legTop - 14} L ${tw / 2 - 2} ${legTop - 14} L ${tw / 2 + 14} ${legTop + lh * 0.5} Q 0 ${legTop + lh * 0.62} ${-tw / 2 - 14} ${legTop + lh * 0.5} Z`, '#3B4BA8') + star(-12, torsoTop + 24, 6, '#FFD43B') + star(12, torsoTop + 40, 5, '#FFD43B') + star(-18, legTop + 6, 6, '#FFD43B') + star(16, legTop + 12, 7, '#FFD43B') + star(0, legTop - 2, 4, '#FFF3B0') },
   'tutu': { slot: 'body', front: ({ tw, legTop, lh }) => { let o = ''; for (let i = -3; i <= 3; i++) o += E(i * tw * 0.15, legTop + lh * 0.12, tw * 0.2, lh * 0.28, i % 2 ? '#FF9EC7' : '#FFC2DE'); return o + R(-tw / 2 + 2, legTop - 14, tw - 4, 14, 7, '#FF5C9D'); } },
   'pyjama-licorne': { slot: 'body', front: ({ tw, th, torsoTop, legTop, lh }) => { const lx = tw * 0.22; return R(-lx - 9, legTop - 6, 18, lh + 2, 8, '#E5DBFF') + R(lx - 9, legTop - 6, 18, lh + 2, 8, '#E5DBFF') + R(-tw / 2, torsoTop, tw, th, tw * 0.42, '#E5DBFF') + R(-tw / 2 + 1, legTop - 14, tw - 2, 20, 9, '#E5DBFF') + E(0, torsoTop + th * 0.55, tw * 0.26, th * 0.28, '#FFF0F6') + L(`M ${-10} ${torsoTop + th * 0.48} q 10 -12 20 0`, '#FF6B6B', 3) + L(`M ${-10} ${torsoTop + th * 0.55} q 10 -12 20 0`, '#FFD43B', 3) + L(`M ${-10} ${torsoTop + th * 0.62} q 10 -12 20 0`, '#4DABF7', 3) + star(-tw * 0.3, torsoTop + 16, 4, '#B197FC') + star(tw * 0.3, legTop + 10, 4, '#F783AC'); } },
+  'bonnet-noel': { slot: 'head', front: ({ r, hy }) => P(`M ${-r * 1.0} ${hy - r * 0.5} Q ${-r * 0.2} ${hy - r * 1.9} ${r * 1.3} ${hy - r * 1.05} Q ${r * 0.3} ${hy - r * 1.1} ${r * 1.0} ${hy - r * 0.5} Z`, '#E8453C') + R(-r * 1.08, hy - r * 0.68, r * 2.16, r * 0.3, r * 0.15, '#FFFFFF') + C(r * 1.32, hy - r * 1.02, r * 0.2, '#FFFFFF') },
+  'pull-noel': { slot: 'body', front: ({ tw, th, torsoTop }) => R(-tw / 2, torsoTop, tw, th, tw * 0.42, '#D63A3A') + L(`M ${-tw / 2 + 4} ${torsoTop + th * 0.32} l ${tw / 8} -7 l ${tw / 8} 7 l ${tw / 8} -7 l ${tw / 8} 7 l ${tw / 8} -7 l ${tw / 8} 7 l ${tw / 8} -7 l ${tw / 8} 7`, '#FFFFFF', 3) + star(0, torsoTop + th * 0.6, 8, '#FFFFFF') + R(-tw / 2 + 2, torsoTop + th - 10, tw - 4, 8, 4, '#2F9E44') },
   'robe-arc': { slot: 'body', front: ({ tw, th, torsoTop, legTop, lh }) => { const cols = ['#FF6B6B', '#FFA94D', '#FFD43B', '#69DB7C', '#4DABF7', '#B197FC']; let o = R(-tw / 2, torsoTop, tw, th, tw * 0.42, '#FFFFFF'); const y0 = legTop - 14, y1 = legTop + lh * 0.62; for (let i = cols.length - 1; i >= 0; i--) { const f = (i + 1) / cols.length; const yb = y0 + (y1 - y0) * f; const hw = tw / 2 - 2 + 18 * f; o += P(`M ${-tw / 2 + 2} ${y0} L ${tw / 2 - 2} ${y0} L ${hw} ${yb} Q 0 ${yb + 8 * f} ${-hw} ${yb} Z`, cols[i]); } return o + star(0, torsoTop + th * 0.4, 9, '#FFD43B'); } },
 };
 
@@ -640,6 +676,33 @@ function wearIconSVG(id) {
   if (wd.back) inner += wd.back(g);
   if (wd.front) inner += wd.front(g);
   return svgWrap(vb, `<g filter="url(#f-soft)">${inner}</g>`);
+}
+
+/* ===== Pack Noël ===== */
+Object.assign(ART, {
+  'sapin': (s) => { let o = R(96, 262, 28, 38, 6, '#8C5E3C') + R(70, 270, 80, 30, 8, '#E8453C') + R(70, 270, 80, 8, 4, '#C92A2A');
+    o += P('M 110 140 L 216 270 L 4 270 Z', '#2F9E44') + P('M 110 70 L 200 192 L 20 192 Z', '#37B24D') + P('M 110 12 L 184 116 L 36 116 Z', '#40C057');
+    o += P('M 110 140 L 216 270 L 160 270 Z', '#2B8A3E', 'opacity=".5"') + P('M 110 70 L 200 192 L 150 192 Z', '#2B8A3E', 'opacity=".45"');
+    o += L('M 60 100 Q 110 120 160 96 M 44 176 Q 110 200 180 170 M 30 250 Q 110 278 196 246', '#FFD43B', 5);
+    const balls = [[78, 96, '#FF6B6B'], [140, 104, '#4DABF7'], [110, 60, '#F783AC'], [62, 170, '#FFD43B'], [118, 160, '#FF6B6B'], [168, 176, '#B197FC'], [44, 244, '#4DABF7'], [96, 236, '#F783AC'], [150, 250, '#FFD43B'], [186, 238, '#FF6B6B']];
+    balls.forEach(([x, y, c]) => { o += C(x, y, 10, c) + C(x - 3, y - 3, 3, '#fff', 'opacity=".7"'); });
+    if (s.on) [[90, 80], [130, 84], [72, 140], [150, 136], [100, 206], [60, 212], [176, 210], [130, 226]].forEach(([x, y], i) => { o += C(x, y, 11, 'url(#g-glow)') + C(x, y, 4, ['#FFE066', '#FF8FB8', '#74C0FC'][i % 3]); });
+    return o + star(110, 14, 22, '#FFD43B', 'stroke="#FFF3B0" stroke-width="3"'); },
+  'bonhomme-neige': () => L('M 30 120 L 2 92 M 100 120 L 128 92', '#8C5E3C', 6) + C(65, 136, 44, '#F8F9FA') + C(80, 150, 30, '#E9ECEF', 'opacity=".6"') + C(65, 66, 32, '#FFFFFF') + R(42, 6, 46, 36, 6, '#343A40') + R(32, 36, 66, 10, 5, '#343A40') + R(42, 30, 46, 7, 0, '#E8453C') + EYE(54, 62, 4) + EYE(76, 62, 4) + P('M 65 70 L 92 76 L 65 80 Z', '#FF922B') + C(50, 76, 5, '#FF8FA3', 'opacity=".5"') + C(80, 76, 5, '#FF8FA3', 'opacity=".5"') + R(36, 92, 58, 14, 7, '#E8453C') + R(70, 98, 14, 36, 6, '#E8453C') + C(65, 124, 4, '#343A40') + C(65, 142, 4, '#343A40') + C(65, 160, 4, '#343A40'),
+  'chaussette': () => L('M 35 0 V 14', '#868E96', 2) + P('M 18 24 L 54 24 L 54 72 Q 54 100 26 100 L 8 100 Q 0 100 2 90 Q 4 80 18 78 Z', '#E8453C') + R(14, 14, 44, 18, 8, '#FFFFFF') + P('M 2 90 Q 4 80 18 78 L 22 92 Q 14 100 8 100 Q 0 100 2 90 Z', '#FFFFFF') + star(38, 54, 8, '#FFD43B'),
+  'cadeaux': (s) => R(6, 50, 70, 60, 6, '#4DABF7') + R(36, 50, 10, 60, 0, '#FFD43B') + R(80, 66, 46, 44, 6, '#F783AC') + R(98, 66, 10, 44, 0, '#FFFFFF') + R(40, 14, 54, 40, 6, '#69DB7C') + R(62, 14, 10, 40, 0, '#E8453C') + (s.on ? R(36, -24, 62, 14, 4, '#51CF66', 'transform="rotate(-18 36 -10)"') + star(66, 0, 12, '#FFD43B') : R(36, 8, 62, 12, 4, '#51CF66') + E(58, 4, 9, 6, '#E8453C') + E(76, 4, 9, 6, '#E8453C')),
+  'sucre-orge': () => L('M 26 108 V 30 Q 26 6 14 8 Q 4 10 4 22', '#FFFFFF', 12) + L('M 26 108 V 30 Q 26 6 14 8 Q 4 10 4 22', '#E8453C', 12, 'stroke-dasharray="7 9"'),
+  'buche': () => R(6, 20, 120, 46, 22, '#8C5E3C') + L('M 20 34 Q 60 26 110 36 M 22 52 Q 64 44 112 54', '#6E4B33', 3) + C(118, 43, 22, '#A9744F') + C(118, 43, 14, '#8C5E3C') + C(118, 43, 6, '#A9744F') + E(58, 22, 34, 6, '#FFFFFF', 'opacity=".9"') + E(40, 14, 9, 5, '#40C057', 'transform="rotate(-30 40 14)"') + E(54, 12, 9, 5, '#40C057', 'transform="rotate(30 54 12)"') + C(47, 16, 4, '#E8453C') + R(0, 62, 140, 8, 4, '#E9ECEF'),
+  'renne': () => L('M 30 26 L 20 4 M 24 14 L 10 12 M 62 26 L 72 4 M 68 14 L 82 12', '#8C5E3C', 5) + dogArt('#B97A45', '#8C5E3C') + C(46, 61, 8, '#E8453C') + C(43, 58, 2.5, '#fff', 'opacity=".7"'),
+  'couronne-porte': () => { let o = ''; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; o += C(50 + Math.cos(a) * 34, 52 + Math.sin(a) * 34, 15, i % 2 ? '#2F9E44' : '#40C057'); } [[30, 26], [74, 30], [80, 70], [24, 72]].forEach(([x, y]) => o += C(x, y, 5, '#E8453C')); return o + P('M 50 84 L 34 98 L 34 76 Z', '#E8453C') + P('M 50 84 L 66 98 L 66 76 Z', '#E8453C') + C(50, 84, 7, '#C92A2A'); },
+  'traineau': () => L('M 10 150 L 220 150 Q 250 150 250 124', '#FFC83D', 8) + L('M 60 150 V 126 M 180 150 V 126', '#FFC83D', 6) + P('M 20 60 Q 20 30 50 30 L 70 30 L 80 90 L 210 90 Q 240 90 240 60 L 250 60 Q 254 128 200 128 L 50 128 Q 20 128 20 96 Z', '#E8453C') + P('M 30 100 L 230 100', '#FFC83D', 'stroke="#FFC83D" stroke-width="5"') + star(140, 112, 10, '#FFD43B') + R(84, 66, 120, 26, 10, '#B197FC') + R(150, 50, 40, 30, 6, '#69DB7C') + R(166, 50, 8, 30, 0, '#FFD43B'),
+  'boule-neige': () => R(14, 84, 62, 24, 8, '#A9744F') + R(10, 80, 70, 10, 5, '#C48A5A') + C(45, 46, 38, '#D0EBFF', 'opacity=".9"') + E(45, 76, 30, 7, '#FFFFFF') + C(45, 64, 9, '#FFFFFF') + C(45, 50, 7, '#FFFFFF') + R(41, 40, 8, 5, 1, '#343A40') + [[22, 30], [60, 24], [34, 18], [66, 46], [26, 52], [50, 34]].map(([x, y]) => C(x, y, 2.5, '#FFFFFF')).join('') + C(32, 30, 6, '#fff', 'opacity=".5"'),
+});
+function snowGround() {
+  let o = '';
+  for (let i = 0; i < 9; i++) o += E(i * 200 + 60, 600 + (i % 3) * 30, 190, 40, '#FFFFFF', 'opacity=".92"');
+  for (let i = 0; i < 6; i++) o += E((i * 297 + 140) % 1600, 720 + (i * 61) % 150, 150, 26, '#FFFFFF', 'opacity=".8"');
+  return o + R(0, 556, 1600, 20, 10, '#FFFFFF', 'opacity=".95"');
 }
 
 /* ===== Décors fixes, accessoires de base, fonds des pièces, carte ===== */
@@ -764,6 +827,7 @@ function outdoorBG(kind) {
   [[140, 470, 40], [230, 455, 52], [1180, 470, 44], [1290, 450, 58], [1440, 475, 40], [680, 500, 36]].forEach(([x, y, r]) => { o += R(x - 5, y + r * 0.6, 10, r, 4, '#7FB58A') + C(x, y, r, '#7DCB8C') + C(x - r * 0.35, y + r * 0.2, r * 0.6, '#71BF80'); });
   o += R(0, 560, 1600, 340, 0, '#6BD47E');
   o += R(0, 560, 1600, 340, 0, 'url(#g-darkup)') + R(0, 560, 1600, 40, 0, '#FFFFFF', 'opacity=".12"');
+  if (typeof S !== 'undefined' && S && S.noel && S.snow !== false) o += snowGround();
   o += `<rect x="0" y="0" width="1600" height="900" class="nightshade"/>`;
   if (kind === 'jardin') {
     o += R(0, 430, 1600, 80, 30, '#4FB866') + C(80, 440, 40, '#58C06E') + C(400, 436, 44, '#58C06E') + C(760, 440, 40, '#58C06E') + C(1120, 436, 44, '#58C06E') + C(1480, 440, 40, '#58C06E');
@@ -784,6 +848,7 @@ function mapBG() {
   o += NSTARS([[200, 60, 8], [700, 40, 7], [1100, 70, 8], [1450, 40, 7]]);
   o += G(cloud(260, 90, 0.8) + cloud(1300, 70, 0.7), 'class="dayonly"');
   o += E(800, 980, 1100, 760, '#8CE99A') + E(800, 1020, 1000, 700, '#69DB7C');
+  if (typeof S !== 'undefined' && S && S.noel && S.snow !== false) o += E(800, 980, 1060, 700, '#FFFFFF', 'opacity=".55"');
   o += `<rect x="0" y="0" width="1600" height="900" class="nightshade"/>`;
   o += P('M 0 640 Q 400 560 800 600 Q 1200 640 1600 560', 'none', 'stroke="#FFE8A3" stroke-width="70" stroke-linecap="round"');
   o += P('M 800 300 Q 760 500 800 900', 'none', 'stroke="#FFE8A3" stroke-width="60" stroke-linecap="round"');
@@ -819,7 +884,7 @@ const ITEMS = {
   'tableau-chat': { name: 'Tableau chat', cat: 'meubles', price: 10, w: 120, h: 100, layer: 0, wall: true },
   'horloge': { name: 'Horloge', cat: 'meubles', price: 15, w: 100, h: 100, layer: 0, wall: true },
   'guirlande': { name: 'Guirlande lumineuse', cat: 'meubles', price: 15, w: 260, h: 80, layer: 0, wall: true, tap: 'toggle', st: { on: true } },
-  'pouf': { name: 'Pouf tout doux', cat: 'meubles', price: 20, w: 130, h: 110, layer: 1 },
+  'pouf': { name: 'Pouf tout doux', cat: 'meubles', price: 20, w: 130, h: 110, layer: 1, pose: 'sit', seats: [[65, 56]] },
   'peinture-etoiles': { name: 'Peinture étoiles', cat: 'meubles', price: 25, w: 90, h: 100, layer: 2, paint: 'etoiles' },
   'peinture-rayures': { name: 'Peinture rayures', cat: 'meubles', price: 25, w: 90, h: 100, layer: 2, paint: 'rayures' },
   'peinture-coeurs': { name: 'Peinture cœurs', cat: 'meubles', price: 25, w: 90, h: 100, layer: 2, paint: 'coeurs' },
@@ -828,8 +893,8 @@ const ITEMS = {
   'bureau': { name: 'Bureau', cat: 'meubles', price: 40, w: 220, h: 160, layer: 1 },
   'aquarium': { name: 'Aquarium', cat: 'meubles', price: 50, w: 170, h: 130, layer: 2 },
   'tipi': { name: 'Tipi', cat: 'meubles', price: 60, w: 200, h: 230, layer: 1 },
-  'canape-rose': { name: 'Canapé rose', cat: 'meubles', price: 80, w: 300, h: 170, layer: 1 },
-  'lit-baldaquin': { name: 'Lit de princesse', cat: 'meubles', price: 120, w: 300, h: 300, layer: 1 },
+  'canape-rose': { name: 'Canapé rose', cat: 'meubles', price: 80, w: 300, h: 170, layer: 1, pose: 'sit', seats: [[95, 112], [150, 112], [205, 112]] },
+  'lit-baldaquin': { name: 'Lit de princesse', cat: 'meubles', price: 120, w: 300, h: 300, layer: 1, pose: 'lie', seats: [[165, 214]] },
   /* --- boutique : vêtements --- */
   'casquette': { name: 'Casquette', cat: 'vetements', price: 10, w: 100, h: 56, layer: 2, wear: true },
   'chapeau-paille': { name: 'Chapeau de paille', cat: 'vetements', price: 10, w: 110, h: 60, layer: 2, wear: true },
@@ -879,25 +944,38 @@ const ITEMS = {
   'robe-arc': { name: 'Robe arc-en-ciel', cat: 'vetements', rare: true, w: 100, h: 130, layer: 2, wear: true },
   'baguette-magique': { name: 'Baguette magique', cat: 'miam', rare: true, w: 44, h: 130, layer: 2, tap: 'sparkle' },
   'boule-disco': { name: 'Boule disco', cat: 'meubles', rare: true, w: 120, h: 170, layer: 0, wall: true, tap: 'disco' },
-  'trone': { name: 'Trône de reine', cat: 'meubles', rare: true, w: 160, h: 220, layer: 1 },
-  'lit-nuage': { name: 'Lit nuage', cat: 'meubles', rare: true, w: 300, h: 200, layer: 1 },
+  'trone': { name: 'Trône de reine', cat: 'meubles', rare: true, w: 160, h: 220, layer: 1, pose: 'sit', seats: [[80, 150]] },
+  'lit-nuage': { name: 'Lit nuage', cat: 'meubles', rare: true, w: 300, h: 200, layer: 1, pose: 'lie', seats: [[160, 140]] },
   'ours-geant': { name: 'Nounours géant', cat: 'miam', rare: true, w: 220, h: 260, layer: 1, tap: 'hug' },
   'fusee': { name: 'Fusée', cat: 'miam', rare: true, w: 150, h: 280, layer: 1, tap: 'rocket' },
   'toboggan-arc': { name: 'Toboggan arc-en-ciel', cat: 'meubles', rare: true, w: 320, h: 260, layer: 1 },
   'cabane': { name: 'Cabane dans un arbre', cat: 'meubles', rare: true, w: 360, h: 420, layer: 1 },
+  /* --- pack Noël (débloqué par la mission sapin) --- */
+  'sapin': { name: 'Sapin de Noël', cat: 'meubles', noel: true, gift: true, w: 220, h: 300, layer: 1, tap: 'toggle', st: { on: true } },
+  'bonhomme-neige': { name: 'Bonhomme de neige', cat: 'meubles', noel: true, gift: true, w: 130, h: 180, layer: 1, tap: 'hug' },
+  'sucre-orge': { name: 'Sucre d’orge', cat: 'miam', noel: true, price: 5, w: 40, h: 110, layer: 2, food: true },
+  'bonnet-noel': { name: 'Bonnet de Noël', cat: 'vetements', noel: true, price: 10, w: 110, h: 60, layer: 2, wear: true },
+  'chaussette': { name: 'Chaussette de Noël', cat: 'meubles', noel: true, price: 10, w: 70, h: 110, layer: 0, wall: true },
+  'couronne-porte': { name: 'Couronne de houx', cat: 'meubles', noel: true, price: 10, w: 100, h: 100, layer: 0, wall: true },
+  'cadeaux': { name: 'Pile de cadeaux', cat: 'miam', noel: true, price: 15, w: 130, h: 110, layer: 2, tap: 'gifts' },
+  'buche': { name: 'Bûche de Noël', cat: 'miam', noel: true, price: 15, w: 140, h: 70, layer: 2, food: true },
+  'pull-noel': { name: 'Pull de Noël', cat: 'vetements', noel: true, price: 20, w: 100, h: 130, layer: 2, wear: true },
+  'boule-neige': { name: 'Boule à neige', cat: 'miam', noel: true, price: 20, w: 90, h: 110, layer: 2, tap: 'snowglobe' },
+  'renne': { name: 'Petit renne', cat: 'animaux', noel: true, price: 50, w: 150, h: 130, layer: 2, animal: 'reindeer' },
+  'traineau': { name: 'Traîneau', cat: 'meubles', noel: true, price: 80, w: 260, h: 160, layer: 1, pose: 'sit', seats: [[110, 100], [170, 100]] },
   /* --- décor de base des lieux (ni boutique ni coffre) --- */
   'fenetre': { name: 'Fenêtre', cat: 'meubles', base: true, w: 220, h: 200, layer: 0, wall: true, tap: 'toggle' },
   'armoire': { name: 'Armoire', cat: 'meubles', base: true, w: 200, h: 300, layer: 0, tap: 'toggle' },
-  'lit': { name: 'Lit', cat: 'meubles', base: true, w: 280, h: 170, layer: 1 },
+  'lit': { name: 'Lit', cat: 'meubles', base: true, w: 280, h: 170, layer: 1, pose: 'lie', seats: [[150, 124]] },
   'lampe-chevet': { name: 'Lampe', cat: 'meubles', base: true, w: 70, h: 110, layer: 2, tap: 'toggle' },
   'tapis-bleu': { name: 'Tapis', cat: 'meubles', base: true, w: 260, h: 60, layer: 0, flat: true },
   'frigo': { name: 'Frigo', cat: 'meubles', base: true, w: 150, h: 300, layer: 0, tap: 'toggle' },
   'cuisiniere': { name: 'Cuisinière', cat: 'meubles', base: true, w: 170, h: 190, layer: 0, tap: 'toggle' },
   'evier': { name: 'Évier', cat: 'meubles', base: true, w: 200, h: 190, layer: 0, tap: 'water' },
   'table': { name: 'Table', cat: 'meubles', base: true, w: 260, h: 150, layer: 1 },
-  'chaise': { name: 'Chaise', cat: 'meubles', base: true, w: 80, h: 130, layer: 1 },
+  'chaise': { name: 'Chaise', cat: 'meubles', base: true, w: 80, h: 130, layer: 1, pose: 'sit', seats: [[42, 80]] },
   'tele': { name: 'Télé', cat: 'meubles', base: true, w: 220, h: 230, layer: 0, tap: 'toggle' },
-  'canape': { name: 'Canapé', cat: 'meubles', base: true, w: 300, h: 160, layer: 1 },
+  'canape': { name: 'Canapé', cat: 'meubles', base: true, w: 300, h: 160, layer: 1, pose: 'sit', seats: [[95, 110], [150, 110], [205, 110]] },
   'radio': { name: 'Radio', cat: 'meubles', base: true, w: 100, h: 80, layer: 2, tap: 'radio' },
   'lampadaire': { name: 'Lampadaire', cat: 'meubles', base: true, w: 80, h: 260, layer: 1, tap: 'toggle' },
   'soleil': { name: 'Soleil', cat: 'meubles', base: true, w: 140, h: 140, layer: 0, wall: true, tap: 'night' },
@@ -926,8 +1004,8 @@ const ITEMS = {
   'bureau-maitresse': { name: 'Bureau', cat: 'meubles', base: true, w: 260, h: 150, layer: 1 },
   'pupitre': { name: 'Pupitre', cat: 'meubles', base: true, w: 160, h: 150, layer: 1 },
   'toboggan': { name: 'Toboggan', cat: 'meubles', base: true, w: 300, h: 240, layer: 0 },
-  'balancoire': { name: 'Balançoire', cat: 'meubles', base: true, w: 260, h: 280, layer: 0, tap: 'toggle' },
-  'banc': { name: 'Banc', cat: 'meubles', base: true, w: 220, h: 110, layer: 1 },
+  'balancoire': { name: 'Balançoire', cat: 'meubles', base: true, w: 260, h: 280, layer: 0, tap: 'toggle', pose: 'sit', seats: [[130, 214]] },
+  'banc': { name: 'Banc', cat: 'meubles', base: true, w: 220, h: 110, layer: 1, pose: 'sit', seats: [[60, 66], [110, 66], [160, 66]] },
   'bac-sable': { name: 'Bac à sable', cat: 'meubles', base: true, w: 300, h: 110, layer: 0 },
 };
 Object.entries(ITEMS).forEach(([id, d]) => { d.id = id; });
@@ -992,10 +1070,13 @@ const DEFAULT_TASKS = [
   { id: 't8', icon: '🎒', label: 'Préparer son cartable', type: 'coins', n: 10 },
   { id: 't9', icon: '📚', label: 'Faire ses devoirs', type: 'coins', n: 15 },
   { id: 't10', icon: '👩‍🍳', label: 'Aider à la cuisine', type: 'coins', n: 15 },
+  { id: 'tnoel', icon: '🎄', label: 'Aider à faire le sapin', type: 'noel' },
   { id: 't11', icon: '🧹', label: 'Grand rangement de la chambre', type: 'chest' },
   { id: 't12', icon: '🛒', label: 'Aider pour les courses', type: 'chest' },
 ];
 const CHEST_BONUS = [5, 10, 15];
+const NOEL_TASK = { id: 'tnoel', icon: '🎄', label: 'Aider à faire le sapin', type: 'noel' };
+const ANIMAL_TALK_X = { reindeer: 'Ho ho ho !' }; Object.assign(ANIMAL_TALK, ANIMAL_TALK_X);
 
 /* ===== Sons et musique (Web Audio, aucun fichier) ===== */
 const AU = {
@@ -1126,6 +1207,7 @@ function newState() {
     tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)), pending: {}, history: [], chests: 0, chestsOpened: 0, pin: null,
     phrases: PHRASES.moi.slice(), music: true, sfx: true, night: false, paint: {}, screen: 'map', room: 'chambre',
     zc: 100, created: 0, queue: [], sacTab: 'persos', atSel: 'moi', earned: 0,
+    goal: null, noel: false, snow: true, noelTaskAdded: true, lookV: 2,
   };
   baseObjects(st);
   return st;
@@ -1137,6 +1219,7 @@ function loadState() {
       const st = JSON.parse(raw); const fresh = newState();
       for (const k in fresh) if (st[k] === undefined) st[k] = fresh[k];
       baseObjects(st);
+      if (!st.noelTaskAdded) { if (!st.noel && !st.tasks.find(t => t.type === 'noel')) st.tasks.splice(Math.min(10, st.tasks.length), 0, { ...NOEL_TASK }); st.noelTaskAdded = true; }
       if (!st.lookV) { ['moi', 'maman'].forEach(id => { const c = st.chars[id]; if (c && c.look.skin === SKINS[0] && c.look.hair === 'long') c.look = { ...c.look, skin: BASE_CHARS[id].look.skin, hair: BASE_CHARS[id].look.hair, hairColor: BASE_CHARS[id].look.hairColor }; }); st.lookV = 2; }
       for (const id in st.objects) { const o = st.objects[id]; if (o.kind === 'item' && !ITEMS[o.ref]) delete st.objects[id]; }
       return st;
@@ -1177,7 +1260,7 @@ function makeObjEl(o) {
   el.className = 'obj'; el.dataset.id = o.id;
   let w, h, svg, layer = 2;
   if (o.kind === 'char') {
-    const cs = charSVG(S.chars[o.ref], { blink: rnd(0, 4).toFixed(2) });
+    const cs = charSVG(S.chars[o.ref], { blink: rnd(0, 4).toFixed(2), pose: o.st && o.st.pose });
     w = cs.w; h = cs.h; svg = cs.svg; el.classList.add('char'); el.dataset.kind = 'char';
   } else {
     const d = ITEMS[o.ref]; w = d.w; h = d.h; svg = itemArt(o.ref, o.st || {}); layer = d.layer;
@@ -1209,6 +1292,8 @@ function renderScene() {
   document.body.classList.toggle('onmap', S.screen === 'map');
   fxEl.innerHTML = '';
   if (S.screen === 'map') renderMap(); else renderRoom();
+  const outside = S.screen === 'map' || ROOMS[S.room].bg[0] === 'out';
+  $('#snow').classList.toggle('on', !!(S.noel && S.snow !== false && outside));
   renderTop();
   requestAnimationFrame(layout);
 }
@@ -1240,6 +1325,7 @@ function renderTop() {
   const pb = $('#pend-badge'); pb.textContent = '⏳' + np; pb.style.display = np ? '' : 'none';
   $('#btn-parent').classList.toggle('glow', np > 0);
   $('#btn-music').classList.toggle('off', !S.music);
+  renderGoal();
   if (S.screen === 'map') { $('#where-name').textContent = 'Englota Ville'; $('#dots').innerHTML = ''; }
   else {
     const r = ROOMS[S.room]; const rooms = LIEUX[r.lieu].rooms;
@@ -1247,6 +1333,13 @@ function renderTop() {
     $('#dots').innerHTML = rooms.map(id => `<button class="dot ${id === S.room ? 'on' : ''}" data-room="${id}" aria-label="${ROOMS[id].name}"></button>`).join('');
   }
   document.body.classList.toggle('night', !!S.night);
+}
+function renderGoal() {
+  const b = $('#goal'); const d = S.goal && ITEMS[S.goal];
+  if (!d || S.owned[S.goal]) { if (S.goal && S.owned[S.goal]) S.goal = null; b.style.display = 'none'; return; }
+  const pct = Math.min(100, Math.round(S.coins / d.price * 100)); const ready = S.coins >= d.price;
+  b.style.display = ''; b.classList.toggle('ready', ready);
+  b.innerHTML = `<span class="gic">${itemArt(d.id, d.st || {})}</span><span class="gtx"><span class="gbar"><i style="width:${pct}%"></i></span><b>${ready ? 'Je peux l’acheter !' : Math.min(S.coins, d.price) + ' / ' + d.price}</b></span>`;
 }
 function goRoom(rid) { S.screen = 'room'; S.room = rid; save(); renderScene(); renderSac(); }
 function goMap() { S.screen = 'map'; save(); renderScene(); }
@@ -1339,6 +1432,10 @@ function onMove(e) {
         AU.sfx('wear');
       }
     }
+    if (o.kind === 'char' && o.st && o.st.pose && drag.id === o.id) {
+      o.st.pose = null; o.st.seat = null; const p = toLogical(e.clientX, e.clientY);
+      drag.el = rerenderObj(o.id); const h = SIZE[o.id].h; drag.offX = 0; drag.offY = -h * 0.55; o.y = p.y + h * 0.55; o.x = p.x;
+    }
     startLift(drag.el);
   }
   if (drag.dead) return;
@@ -1348,7 +1445,7 @@ function onMove(e) {
   setPos(drag.el, o);
   // survols
   $('#drawer').classList.toggle('hover', inRect($('#drawer'), e.clientX, e.clientY));
-  const tgt = dropTarget(o, e.clientX, e.clientY);
+  const tgt = dropTarget(o, e.clientX, e.clientY) || (seatTarget(o, e.clientX, e.clientY) || {}).el;
   $$('.obj.target').forEach(x => { if (x !== tgt) x.classList.remove('target'); });
   if (tgt) tgt.classList.add('target');
   // passer à la pièce voisine en tenant l'objet sur une flèche
@@ -1370,6 +1467,25 @@ function carryToRoom(dir) {
   renderScene();
   drag.el = objEl(o.id); drag.el.classList.add('lifted'); drag.hover = null;
   AU.sfx('whoosh');
+}
+function seatTarget(o, cx, cy) {
+  if (o.kind !== 'char') return null;
+  for (const el of document.elementsFromPoint(cx, cy)) {
+    const ob = el.closest && el.closest('.obj'); if (!ob || ob.dataset.id === o.id) continue;
+    const fo = S.objects[ob.dataset.id]; if (!fo || fo.kind !== 'item') continue;
+    const d = ITEMS[fo.ref]; if (d.seats) return { el: ob, fo, d };
+  }
+  return null;
+}
+function sitOn(o, t, cx) {
+  const { fo, d } = t; const p = toLogical(cx, 0);
+  const left = fo.x - d.w / 2, top = fo.y - d.h;
+  let best = d.seats[0]; d.seats.forEach(sp => { if (Math.abs(left + sp[0] - p.x) < Math.abs(left + best[0] - p.x)) best = sp; });
+  o.st = o.st || {}; o.st.pose = d.pose; o.st.seat = fo.id;
+  o.x = left + best[0]; o.y = top + best[1] + (d.pose === 'lie' ? 0 : 6); o.z = ++S.zc;
+  const el = rerenderObj(o.id); if (el) el.classList.add('land');
+  bubble(o, d.pose === 'lie' ? pick(['Bonne nuit !', 'Dodo…', 'Zzz…']) : pick(['Ahh, on est bien !', 'Je m’assois !', 'Trop confortable !']));
+  AU.sfx('hug'); save();
 }
 function dropTarget(o, cx, cy) {
   if (o.kind !== 'item') return null;
@@ -1405,7 +1521,8 @@ function onUp(e) {
   if (!dd.moved) { if (!dd.dead) tapObj(o, dd.el); return; }
   if (dd.dead) return;
   dd.el.classList.remove('lifted');
-  if (e.type === 'pointerup' && inRect($('#drawer'), e.clientX, e.clientY)) { toSac(o); return; }
+  if (e.type === 'pointerup' && inRect($('#drawer'), e.clientX, e.clientY)) { if (o.st) { o.st.pose = null; o.st.seat = null; } toSac(o); return; }
+  if (o.kind === 'char' && e.type === 'pointerup') { const t = seatTarget(o, e.clientX, e.clientY); if (t) { sitOn(o, t, e.clientX); return; } }
   const tgt = e.type === 'pointerup' ? dropTarget(o, e.clientX, e.clientY) : null;
   if (o.kind === 'item') {
     const d = ITEMS[o.ref];
@@ -1465,12 +1582,13 @@ function tapLieu(bld) {
 function tapObj(o, el) {
   if (o.kind === 'char') {
     const ch = S.chars[o.ref];
-    const list = ch.role === 'moi' ? (S.phrases.length ? S.phrases : PHRASES.moi) : (PHRASES[ch.role] || PHRASES.perso);
+    let list = ch.role === 'moi' ? (S.phrases.length ? S.phrases : PHRASES.moi) : (PHRASES[ch.role] || PHRASES.perso);
+    if (o.st && o.st.pose === 'lie') list = ['Zzz…', 'Ronpshhh…', 'Je fais dodo !', 'Encore 5 minutes…'];
     bubble(o, pick(list)); anim(el, 'jump'); AU.sfx('giggle'); return;
   }
   const d = ITEMS[o.ref]; const st = o.st = o.st || {}; const sz = SIZE[o.id];
   if (d.animal) {
-    const snd = { dog: 'bark', cat: 'meow', rabbit: 'squeak', hamster: 'squeak', bird: 'tweet', fish: 'bloop', turtle: 'hug', horse: 'neigh', unicorn: 'sparkle', dragon: 'roar' }[d.animal];
+    const snd = { dog: 'bark', cat: 'meow', rabbit: 'squeak', hamster: 'squeak', bird: 'tweet', fish: 'bloop', turtle: 'hug', horse: 'neigh', unicorn: 'sparkle', dragon: 'roar', reindeer: 'sparkle' }[d.animal];
     AU.sfx(snd); bubble(o, ANIMAL_TALK[d.animal]); anim(el, 'jump'); sparkleAt(o.x, o.y - sz.h * 0.8, d.animal === 'unicorn' ? '✨' : '❤️', 4); return;
   }
   const timed = (ms) => setTimeout(() => { st.on = false; rerenderObj(o.id); save(); }, ms);
@@ -1490,6 +1608,8 @@ function tapObj(o, el) {
     case 'candles': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('candles'); setTimeout(() => AU.sfx('tada'), 350); sparkleAt(o.x, o.y - sz.h, '🎉', 6, 1.5); bubble(o, 'Joyeux anniversaire !'); } else AU.sfx('ding'); break;
     case 'radio': st.on = !st.on; rerenderObj(o.id); if (st.on) AU.sfx('radio'); else AU.sfx('click'); break;
     case 'disco': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('disco'); sparkleAt(o.x, o.y - sz.h * 0.4, '✨', 6, 1.6); } else AU.sfx('click'); break;
+    case 'gifts': st.on = true; rerenderObj(o.id); AU.sfx('tada'); sparkleAt(o.x, o.y - sz.h, '🎁', 3, 1.4); sparkleAt(o.x, o.y - sz.h, '✨', 5, 1.4); timed(2000); break;
+    case 'snowglobe': anim(el, 'wiggle'); AU.sfx('sparkle'); sparkleAt(o.x, o.y - sz.h, '❄️', 7, 1.3); break;
     case 'rocket': st.on = true; anim(rerenderObj(o.id), 'shake'); AU.sfx('rocket'); timed(1500); break;
     default: anim(el, 'wiggle'); AU.sfx('click');
   }
@@ -1538,7 +1658,7 @@ const HEAD = (title, extra = '') => `<div class="mhead"><h2>${title}</h2>${extra
 const coinsChip = () => `<div class="coins-chip">${COIN}<b>${S.coins}</b></div>`;
 
 /* --- missions (côté enfant) --- */
-function rewardChip(t) { return t.type === 'chest' ? `<span class="rw chest">🎁 Coffre</span>` : `<span class="rw">${COIN}${t.n}</span>`; }
+function rewardChip(t) { return t.type === 'chest' ? `<span class="rw chest">🎁 Coffre</span>` : t.type === 'noel' ? `<span class="rw noel">🎄 Pack Noël</span>` : `<span class="rw">${COIN}${t.n}</span>`; }
 function openMissions() {
   const m = modal(HEAD('📋 Mes missions', coinsChip()) + `<p class="hint">Fais une mission pour de vrai, puis appuie sur « J’ai fini ! ». Papa ou Maman vérifie et te donne ta récompense.</p><div class="tgrid"></div>`, 'missions');
   const draw = () => {
@@ -1555,14 +1675,15 @@ function openMissions() {
 }
 
 /* --- boutique --- */
-function shopItems(cat) { return Object.values(ITEMS).filter(d => d.cat === cat && !d.rare && !d.base).sort((a, b) => a.price - b.price); }
+function shopItems(cat) { return Object.values(ITEMS).filter(d => cat === 'noel' ? d.noel && !d.gift : d.cat === cat && !d.rare && !d.base && !d.noel).sort((a, b) => a.price - b.price); }
 function openShop(cat) {
   cat = cat || S.shopTab || 'meubles';
   const cats = ['meubles', 'vetements', 'animaux', 'miam'];
-  const m = modal(HEAD('🛍️ Boutique', coinsChip()) + `<div class="tabs">${cats.map(c => `<button class="tab" data-cat="${c}">${CATS[c].icon} ${CATS[c].label}</button>`).join('')}</div><div class="grid"></div>`, 'shop');
+  const m = modal(HEAD('🛍️ Boutique', coinsChip()) + `<div class="tabs">${cats.map(c => `<button class="tab" data-cat="${c}">${CATS[c].icon} ${CATS[c].label}</button>`).join('')}<button class="tab noeltab" data-cat="noel">🎄 Noël${S.noel ? '' : ' 🔒'}</button></div><div class="grid"></div>`, 'shop');
   const draw = (c) => {
     S.shopTab = c; $$('.tab', m).forEach(t => t.classList.toggle('on', t.dataset.cat === c));
-    $('.grid', m).innerHTML = shopItems(c).map(d => { const own = S.owned[d.id]; const ok = S.coins >= d.price; return `<button class="icard ${own ? 'owned' : ''} ${!own && !ok ? 'poor' : ''}" data-id="${d.id}"><div class="ic">${itemArt(d.id, d.st || {})}</div><div class="nm">${d.name}</div><div class="pr">${own ? '✔ À toi' : COIN + d.price}</div></button>`; }).join('');
+    if (c === 'noel' && !S.noel) { $('.grid', m).innerHTML = `<div class="noel-locked"><div class="bigic">${itemArt('sapin', { on: true })}</div><h2>Le rayon Noël est fermé</h2><p>Aide Papa et Maman à faire le sapin pour de vrai 🎄 Ça débloque le pack Noël : la neige, un sapin, un bonhomme de neige et plein d’objets de Noël !</p></div>`; $('.coins-chip b', m).textContent = S.coins; return; }
+    $('.grid', m).innerHTML = shopItems(c).map(d => { const own = S.owned[d.id]; const ok = S.coins >= d.price; return `<button class="icard ${own ? 'owned' : ''} ${!own && !ok ? 'poor' : ''}" data-id="${d.id}">${S.goal === d.id && !own ? '<i class="pin">📌</i>' : ''}<div class="ic">${itemArt(d.id, d.st || {})}</div><div class="nm">${d.name}</div><div class="pr">${own ? '✔ À toi' : COIN + d.price}</div></button>`; }).join('');
     $('.coins-chip b', m).textContent = S.coins;
   };
   draw(cat);
@@ -1571,25 +1692,29 @@ function openShop(cat) {
     const c = e.target.closest('.icard'); if (!c) return;
     const d = ITEMS[c.dataset.id];
     if (S.owned[d.id]) { AU.sfx('click'); toast('Tu l’as déjà ! Il est dans ton sac 🎒 ou dans la ville.'); return; }
-    if (S.coins < d.price) { AU.sfx('wrong'); askMore(d); return; }
+    if (S.coins < d.price) { AU.sfx('wrong'); askMore(d, () => draw(S.shopTab)); return; }
     confirmBuy(d, () => { draw(S.shopTab); });
   });
 }
-function askMore(d) {
-  const miss = d.price - S.coins;
-  const m = modal(`<div class="center"><div class="bigic">${itemArt(d.id, d.st || {})}</div><h2>Il te manque ${miss} ${COIN}</h2><p>Fais des missions pour gagner des pièces !</p><div class="row"><button class="btn" data-go>📋 Mes missions</button><button class="btn ghost" data-close>OK</button></div></div>`, 'small');
-  m.addEventListener('click', (e) => { if (e.target.closest('[data-go]')) { closeModal(m); openMissions(); } });
+function askMore(d, after) {
+  const miss = d.price - S.coins; const isGoal = S.goal === d.id;
+  const m = modal(`<div class="center"><div class="bigic">${itemArt(d.id, d.st || {})}</div><h2>${d.name}</h2><p>Il te manque <b>${miss}</b> ${COIN} — fais des missions pour gagner des pièces !</p><div class="row">${isGoal ? '<button class="btn ghost" data-ungoal>Retirer de mon objectif</button>' : '<button class="btn big" data-goal>📌 C’est mon objectif !</button>'}<button class="btn" data-go>📋 Mes missions</button><button class="btn ghost" data-close>OK</button></div></div>`, 'small');
+  m.addEventListener('click', (e) => {
+    if (e.target.closest('[data-go]')) { closeModal(m); openMissions(); }
+    if (e.target.closest('[data-goal]')) { S.goal = d.id; save(); renderTop(); AU.sfx('sparkle'); closeModal(m); toast(`📌 Objectif : ${d.name} !`); after && after(); }
+    if (e.target.closest('[data-ungoal]')) { S.goal = null; save(); renderTop(); closeModal(m); after && after(); }
+  });
 }
 function confirmBuy(d, after) {
   const m = modal(`<div class="center"><div class="bigic">${itemArt(d.id, d.st || {})}</div><h2>${d.name}</h2><p class="price">${COIN}<b>${d.price}</b></p><div class="row"><button class="btn big" data-yes>Oui, je l’achète !</button><button class="btn ghost" data-close>Non</button></div></div>`, 'small');
   m.addEventListener('click', (e) => {
     if (!e.target.closest('[data-yes]')) return;
     if (S.coins < d.price || S.owned[d.id]) { closeModal(m); return; }
-    S.coins -= d.price; S.owned[d.id] = true;
+    S.coins -= d.price; S.owned[d.id] = true; const wasGoal = S.goal === d.id; if (wasGoal) S.goal = null;
     const id = 'i-' + d.id; S.objects[id] = { id, kind: 'item', ref: d.id, room: null, x: 800, y: 800, z: 0, st: { ...(d.st || {}) } };
     S.sacTab = d.cat; save(); renderTop(); renderSac(); flashSacCard(id);
     AU.sfx('cash'); confetti(30); closeModal(m); after && after();
-    toast(`${d.name} est dans ton sac ! 🎒`);
+    toast(wasGoal ? `Objectif atteint ! ${d.name} est dans ton sac 🎉` : `${d.name} est dans ton sac ! 🎒`); if (wasGoal) confetti(60);
   });
 }
 
@@ -1704,13 +1829,16 @@ function runQueue() {
   const item = S.queue.shift(); save();
   if (!item) return;
   let html = '';
-  if (item.type === 'coins') html = `<div class="center"><div class="bigemoji">${esc(item.icon || '⭐')}</div><h2>Bravo !</h2><p>${esc(item.label)}</p><p class="price gain">+${item.n} ${COIN}</p><button class="btn big" data-close>Merci !</button></div>`;
+  if (item.type === 'coins') { const gd = S.goal && ITEMS[S.goal] && !S.owned[S.goal] ? ITEMS[S.goal] : null; const gl = gd ? `<p class="goalline">📌 ${S.coins >= gd.price ? `Tu peux acheter ton objectif : ${gd.name} !` : `Objectif ${gd.name} : plus que ${gd.price - S.coins} pièces !`}</p>` : ''; html = `<div class="center"><div class="bigemoji">${esc(item.icon || '⭐')}</div><h2>Bravo !</h2><p>${esc(item.label)}</p><p class="price gain">+${item.n} ${COIN}</p>${gl}<button class="btn big" data-close>Merci !</button></div>`; }
   else if (item.type === 'chest') html = `<div class="center"><div class="bigic">${chestSVG(false)}</div><h2>Un coffre surprise !</h2><p>${esc(item.label)}</p><div class="row"><button class="btn big" data-chest>Ouvrir maintenant</button><button class="btn ghost" data-close>Plus tard</button></div></div>`;
   else if (item.type === 'lieu') html = `<div class="center"><div class="bigic">${svgWrap('0 0 300 300', mapBuilding(item.id))}</div><h2>Nouveau lieu !</h2><p>${esc(LIEUX[item.id].name)} ${item.id === 'ecole' || item.id === 'commerces' ? 'sont ouverts' : 'est ouvert'} 🎉</p><div class="row"><button class="btn big" data-visit="${item.id}">J’y vais !</button><button class="btn ghost" data-close>Plus tard</button></div></div>`;
+  else if (item.type === 'noel') html = `<div class="center"><div class="bigic">${itemArt('sapin', { on: true })}</div><h2>Le pack Noël est débloqué !</h2><p>Merci d’avoir aidé à faire le sapin 🎄 Il neige sur Englota Ville ! Un sapin et un bonhomme de neige t’attendent dans ton sac, et la boutique a un rayon Noël.</p><div class="row"><button class="btn big" data-close>Trop bien !</button></div></div>`;
+  else if (item.type === 'xmas') html = `<div class="center"><div class="bigic">${chestSVG(false)}</div><h2>Joyeux Noël !</h2><p>Le Père Noël est passé par Englota Ville et t’a laissé un coffre 🎅</p><div class="row"><button class="btn big" data-chest>Ouvrir mon coffre</button><button class="btn ghost" data-close>Plus tard</button></div></div>`;
   else if (item.type === 'notyet') html = `<div class="center"><div class="bigemoji">💪</div><h2>Pas encore fini…</h2><p>${esc(item.label)} : encore un petit effort, tu peux le faire !</p><button class="btn big" data-close>D’accord</button></div>`;
   else if (item.type === 'minus') { toast(`−${item.n} pièces`); renderTop(); setTimeout(runQueue, 900); return; }
   const m = modal(html, 'small celebrate');
-  if (item.type === 'coins' || item.type === 'chest' || item.type === 'lieu') { AU.sfx(item.type === 'coins' ? 'cash' : 'tada'); confetti(item.type === 'coins' ? 40 : 60); }
+  if (['coins', 'chest', 'lieu', 'noel', 'xmas'].includes(item.type)) { AU.sfx(item.type === 'coins' ? 'cash' : 'tada'); confetti(item.type === 'coins' ? 40 : 70); }
+  if (item.type === 'noel') { m._onClose = () => { renderScene(); renderSac(); setTimeout(runQueue, 150); }; }
   m._onClose = () => setTimeout(runQueue, 150);
   m.addEventListener('click', (e) => {
     if (e.target.closest('[data-chest]')) { m._onClose = null; closeModal(m); setTimeout(() => { openChests(); }, 200); }
@@ -1757,7 +1885,21 @@ function openParent() {
 }
 function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 function heroName() { return S.chars.moi ? S.chars.moi.name : 'Moi'; }
+function giveItem(id) {
+  if (S.owned[id]) return; S.owned[id] = true;
+  const oid = 'i-' + id; S.objects[oid] = { id: oid, kind: 'item', ref: id, room: null, x: 800, y: 800, z: 0, st: { ...(ITEMS[id].st || {}) } };
+}
+function unlockNoel() { S.noel = true; S.snow = true; Object.values(ITEMS).filter(d => d.gift).forEach(d => giveItem(d.id)); }
+function checkXmas() {
+  const d = new Date();
+  if (S.noel && d.getMonth() === 11 && d.getDate() === 25 && S.xmasYear !== d.getFullYear()) { S.xmasYear = d.getFullYear(); S.chests++; S.queue.push({ type: 'xmas' }); save(); renderTop(); }
+}
 function validateTask(t) {
+  if (t.type === 'noel') {
+    unlockNoel(); S.queue.push({ type: 'noel' }); S.tasks = S.tasks.filter(x => x.id !== t.id);
+    S.history.unshift({ id: 'h' + Date.now(), t: Date.now(), label: t.label, icon: t.icon, type: 'noel', n: 0 });
+    delete S.pending[t.id]; save(); renderTop(); renderSac(); return;
+  }
   if (t.type === 'chest') { S.chests++; S.queue.push({ type: 'chest', label: t.label }); }
   else { S.coins += t.n; S.earned += t.n; S.queue.push({ type: 'coins', n: t.n, label: t.label, icon: t.icon }); }
   S.history.unshift({ id: 'h' + Date.now() + Math.round(rnd(0, 999)), t: Date.now(), label: t.label, icon: t.icon, type: t.type, n: t.n || 0 });
@@ -1777,11 +1919,11 @@ function openParentPanel() {
       const pend = S.tasks.filter(t => S.pending[t.id]);
       h += pend.length ? `<h3>${esc(heroName())} dit qu’elle a fini :</h3>` + pend.map(t => `<div class="prow hl"><span class="pi">${t.icon}</span><span class="pl">${esc(t.label)}<small>${fmtDate(S.pending[t.id])}</small></span>${rewardChip(t)}<button class="btn sm" data-val="${t.id}">✓ Valider</button><button class="btn sm ghost" data-rej="${t.id}">Pas encore</button></div>`).join('') : `<p class="hint">Aucune demande en attente. Tu peux aussi valider directement une tâche ci-dessous.</p>`;
       h += `<h3>Valider une tâche</h3>` + S.tasks.map(t => `<div class="prow"><span class="pi">${t.icon}</span><span class="pl">${esc(t.label)}</span>${rewardChip(t)}<button class="btn sm" data-val="${t.id}">✓ Valider</button></div>`).join('');
-      if (S.history.length) h += `<h3>Dernières récompenses</h3>` + S.history.slice(0, 15).map(x => `<div class="prow small ${x.undone ? 'undone' : ''}"><span class="pi">${x.icon || '•'}</span><span class="pl">${esc(x.label)}<small>${fmtDate(x.t)}</small></span><span class="rw">${x.type === 'chest' ? '🎁' : x.type === 'retrait' ? '−' + x.n : '+' + x.n}</span>${x.undone ? '<em>annulé</em>' : x.type === 'retrait' ? '' : `<button class="btn sm ghost" data-undo="${x.id}">Annuler</button>`}</div>`).join('');
+      if (S.history.length) h += `<h3>Dernières récompenses</h3>` + S.history.slice(0, 15).map(x => `<div class="prow small ${x.undone ? 'undone' : ''}"><span class="pi">${x.icon || '•'}</span><span class="pl">${esc(x.label)}<small>${fmtDate(x.t)}</small></span><span class="rw">${x.type === 'chest' ? '🎁' : x.type === 'noel' ? '🎄' : x.type === 'retrait' ? '−' + x.n : '+' + x.n}</span>${x.undone ? '<em>annulé</em>' : x.type === 'retrait' || x.type === 'noel' ? '' : `<button class="btn sm ghost" data-undo="${x.id}">Annuler</button>`}</div>`).join('');
     } else if (tab === 'taches') {
       const opts = (t) => [5, 10, 15, 20, 25, 30, 40, 50].map(n => `<option value="${n}" ${t.type === 'coins' && t.n === n ? 'selected' : ''}>${n} pièces</option>`).join('') + `<option value="chest" ${t.type === 'chest' ? 'selected' : ''}>🎁 Coffre</option>`;
       h += `<p class="hint">Les tâches du quotidien rapportent des pièces, les grosses tâches un coffre surprise (trésor rare + quelques pièces).</p>`;
-      h += S.tasks.map(t => `<div class="prow edit" data-tid="${t.id}"><button class="iconbtn" data-icon="${t.id}">${t.icon}</button><input class="inp" data-lab="${t.id}" value="${esc(t.label)}" maxlength="40"><select class="sel" data-rew="${t.id}">${opts(t)}</select><button class="btn sm ghost danger" data-deltask="${t.id}">🗑️</button></div>`).join('');
+      h += S.tasks.map(t => `<div class="prow edit" data-tid="${t.id}"><button class="iconbtn" data-icon="${t.id}">${t.icon}</button><input class="inp" data-lab="${t.id}" value="${esc(t.label)}" maxlength="40">${t.type === 'noel' ? '<span class="rw noel">🎄 Pack Noël</span>' : `<select class="sel" data-rew="${t.id}">${opts(t)}</select>`}<button class="btn sm ghost danger" data-deltask="${t.id}">🗑️</button></div>`).join('');
       h += `<div class="row left"><button class="btn" data-addtask>➕ Ajouter une tâche</button><button class="btn ghost" data-resettasks>Remettre la liste de base</button></div>`;
     } else if (tab === 'lieux') {
       h += `<p class="hint">Ouvre un lieu quand tu veux faire une belle surprise. Il arrive avec ses personnages.</p>`;
@@ -1797,6 +1939,8 @@ function openParentPanel() {
     } else if (tab === 'reglages') {
       h += `<div class="prow"><span class="pl">Musique</span><button class="toggle ${S.music ? 'on' : ''}" data-set="music"><i></i></button></div>`;
       h += `<div class="prow"><span class="pl">Bruitages</span><button class="toggle ${S.sfx ? 'on' : ''}" data-set="sfx"><i></i></button></div>`;
+      h += `<div class="prow"><span class="pl">Pack Noël<small>Se débloque avec la mission « Aider à faire le sapin »</small></span><button class="toggle ${S.noel ? 'on' : ''}" data-noel><i></i></button></div>`;
+      if (S.noel) h += `<div class="prow"><span class="pl">Neige sur la ville</span><button class="toggle ${S.snow !== false ? 'on' : ''}" data-set="snow"><i></i></button></div>`;
       h += `<div class="row left"><button class="btn ghost" data-chpin>Changer le code parent</button></div>`;
       h += `<h3>Remettre à zéro</h3><p class="hint">Efface toute la ville, les pièces et les objets. Irréversible.</p><button class="btn ghost danger" data-reset>Tout effacer</button>`;
       h += `<p class="hint">Englota Ville v${VERSION} · Lance toujours le jeu depuis l’icône de l’écran d’accueil pour que Safari ne l’efface pas.</p>`;
@@ -1817,7 +1961,7 @@ function openParentPanel() {
     const ic = e.target.closest('[data-icon]'); if (ic) { const task = S.tasks.find(x => x.id === ic.dataset.icon); const i = TASK_ICONS.indexOf(task.icon); task.icon = TASK_ICONS[(i + 1) % TASK_ICONS.length]; ic.textContent = task.icon; save(); return; }
     const dt = e.target.closest('[data-deltask]'); if (dt) { S.tasks = S.tasks.filter(x => x.id !== dt.dataset.deltask); delete S.pending[dt.dataset.deltask]; save(); draw(); return; }
     if (e.target.closest('[data-addtask]')) { S.tasks.push({ id: 't' + Date.now(), icon: '⭐', label: 'Nouvelle tâche', type: 'coins', n: 10 }); save(); draw(); const ins = $$('[data-lab]', m); const last = ins[ins.length - 1]; last && last.focus(); last && last.select(); return; }
-    if (e.target.closest('[data-resettasks]')) { S.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS)); S.pending = {}; save(); draw(); toast('Liste de base remise'); return; }
+    if (e.target.closest('[data-resettasks]')) { S.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS)).filter(t => !(t.type === 'noel' && S.noel)); S.pending = {}; save(); draw(); toast('Liste de base remise'); return; }
     const lt = e.target.closest('[data-lieu]'); if (lt) {
       const id = lt.dataset.lieu; S.lieux[id] = !S.lieux[id];
       if (S.lieux[id]) S.queue.push({ type: 'lieu', id }); else { S.queue = S.queue.filter(q => !(q.type === 'lieu' && q.id === id)); if (S.screen === 'room' && ROOMS[S.room].lieu === id) S.screen = 'map'; }
@@ -1827,6 +1971,7 @@ function openParentPanel() {
     if (e.target.closest('[data-minusgo]')) { const n = parseInt($('[data-minusinp]', m).value, 10); if (n > 0) { minus(n); draw(); } return; }
     const st = e.target.closest('[data-set]'); if (st) { const k = st.dataset.set; S[k] = !S[k]; if (k === 'music') AU.setMusic(S.music); save(); renderTop(); draw(); return; }
     if (e.target.closest('[data-chpin]')) { setupPin(); return; }
+    if (e.target.closest('[data-noel]')) { if (S.noel) { S.noel = false; } else { unlockNoel(); S.tasks = S.tasks.filter(t => t.type !== 'noel'); S.queue.push({ type: 'noel' }); } save(); draw(); return; }
     if (e.target.closest('[data-reset]')) {
       const cm = modal(`<div class="center"><h2>Tout effacer ?</h2><p>La ville, les pièces, les objets et les persos créés seront perdus.</p><div class="row"><button class="btn danger" data-ok>Oui, tout effacer</button><button class="btn ghost" data-close>Non</button></div></div>`, 'small');
       cm.addEventListener('click', (ev) => { if (!ev.target.closest('[data-ok]')) return; const pin = S.pin; const names = {}; Object.values(S.chars).filter(c => c.base).forEach(c => names[c.id] = c.name); const ph = S.phrases; S = newState(); S.pin = pin; S.phrases = ph; for (const k in names) if (S.chars[k]) S.chars[k].name = names[k]; S.setup = true; saveNow(); closeModal(cm); closeModal(m); });
@@ -1891,16 +2036,20 @@ function init() {
   $('#btn-atelier').addEventListener('click', () => { AU.sfx('click'); openAtelier(); });
   $('#btn-music').addEventListener('click', () => { S.music = !S.music; AU.unlock(); AU.setMusic(S.music); renderTop(); save(); });
   $('#btn-parent').addEventListener('click', () => { AU.sfx('click'); openParent(); });
+  $('#goal').addEventListener('click', () => { const d = ITEMS[S.goal]; if (!d) return; AU.sfx('click'); if (S.coins >= d.price) confirmBuy(d); else askMore(d); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { checkXmas(); if (S.queue.length && !$('.overlay')) runQueue(); } });
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', () => setTimeout(layout, 300));
   if (S.screen === 'room' && (!ROOMS[S.room] || !S.lieux[ROOMS[S.room].lieu])) S.screen = 'map';
   renderScene(); renderSac(); layout();
+  if (S.setup) checkXmas();
   if (!S.setup) firstRun(); else if (S.queue.length) setTimeout(runQueue, 600);
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
   if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => { }); }
 }
 window.addEventListener('DOMContentLoaded', init);
 </script>
-<script>document.getElementById('btn-coins').innerHTML = COIN + '<b id="coin-n">0</b>';</script>
+<script>document.getElementById('btn-coins').innerHTML = COIN + '<b id="coin-n">0</b>';
+(function () { const sn = document.getElementById('snow'); let h = ''; for (let i = 0; i < 46; i++) { const sz = (4 + Math.random() * 8).toFixed(1); h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${(5 + Math.random() * 7).toFixed(1)}s;animation-delay:-${(Math.random() * 12).toFixed(1)}s;--sx:${(Math.random() * 60 - 30).toFixed(0)}px"></i>`; } sn.innerHTML = h; })();</script>
 </body>
 </html>
