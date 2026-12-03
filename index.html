@@ -362,6 +362,8 @@ h3 { font-size: 20px; margin: 18px 0 8px; }
 .icard.mystery .badgeic { filter: grayscale(1); opacity: .25; }
 .icard .how { font-size: 12px; color: #868E96; text-align: center; font-weight: 600; }
 .badgebig { font-size: 96px; line-height: 1.1; margin-top: 8px; }
+
+.obj.hidden-ele .sh { display: none; }
 </style>
 </head>
 <body>
@@ -565,6 +567,7 @@ function drawChar(look, wear, g, opts = {}) {
   // sourcils
   if (mood === 'angry') o += L(`M ${-r * 0.52} ${hy - r * 0.28} L ${-r * 0.24} ${hy - r * 0.16}`, brow, 4) + L(`M ${r * 0.52} ${hy - r * 0.28} L ${r * 0.24} ${hy - r * 0.16}`, brow, 4);
   else if (mood === 'surprised' || mood === 'dizzy') o += L(`M ${-r * 0.5} ${hy - r * 0.3} q ${r * 0.13} ${-r * 0.12} ${r * 0.26} 0`, brow, 3.4) + L(`M ${r * 0.24} ${hy - r * 0.3} q ${r * 0.13} ${-r * 0.12} ${r * 0.26} 0`, brow, 3.4);
+  else if (mood === 'sad') o += L(`M ${-r * 0.52} ${hy - r * 0.14} L ${-r * 0.24} ${hy - r * 0.26}`, brow, 3.4) + L(`M ${r * 0.52} ${hy - r * 0.14} L ${r * 0.24} ${hy - r * 0.26}`, brow, 3.4);
   else if (mood === 'yuck') o += L(`M ${-r * 0.52} ${hy - r * 0.16} L ${-r * 0.24} ${hy - r * 0.24}`, brow, 3.4) + L(`M ${r * 0.52} ${hy - r * 0.16} L ${r * 0.24} ${hy - r * 0.24}`, brow, 3.4);
   else o += L(`M ${-r * 0.5} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4) + L(`M ${r * 0.24} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4);
   // yeux
@@ -582,12 +585,14 @@ function drawChar(look, wear, g, opts = {}) {
   let mouth;
   if (mood === 'laugh') mouth = P(`M ${-r * 0.24} ${my - r * 0.02} Q 0 ${my + r * 0.4} ${r * 0.24} ${my - r * 0.02} Z`, '#9C3A3A') + E(0, my + r * 0.2, r * 0.11, r * 0.06, '#FF8FA3');
   else if (mood === 'surprised') mouth = E(0, my + r * 0.08, r * 0.09, r * 0.12, '#9C3A3A');
+  else if (mood === 'sad') mouth = L(`M ${-r * 0.14} ${my + r * 0.14} Q 0 ${my + r * 0.02} ${r * 0.14} ${my + r * 0.14}`, '#8A3B3B', 3.2);
   else if (mood === 'angry') mouth = L(`M ${-r * 0.15} ${my + r * 0.12} Q 0 ${my - r * 0.02} ${r * 0.15} ${my + r * 0.12}`, '#8A3B3B', 3.4);
   else if (mood === 'yuck') mouth = L(`M ${-r * 0.18} ${my + r * 0.06} q ${r * 0.06} ${-r * 0.08} ${r * 0.12} 0 q ${r * 0.06} ${r * 0.08} ${r * 0.12} 0 q ${r * 0.06} ${-r * 0.08} ${r * 0.12} 0`, '#8A3B3B', 3) + P(`M ${r * 0.02} ${my + r * 0.07} q ${r * 0.05} ${r * 0.16} ${r * 0.1} 0 Z`, '#FF8FA3');
   else if (mood === 'dizzy') mouth = L(`M ${-r * 0.15} ${my + r * 0.06} q ${r * 0.07} ${-r * 0.08} ${r * 0.15} 0 q ${r * 0.08} ${r * 0.08} ${r * 0.15} 0`, '#8A3B3B', 3);
   else if (mood === 'sleep') mouth = E(0, my + r * 0.06, r * 0.06, r * 0.05, '#9C3A3A');
   else mouth = P(`M ${-r * 0.17} ${my} Q 0 ${my + r * 0.25} ${r * 0.17} ${my} Q 0 ${my + r * 0.06} ${-r * 0.17} ${my} Z`, '#9C3A3A') + E(0, my + r * 0.13, r * 0.075, r * 0.04, '#FF8FA3');
   o += `<g class="mouth">${mouth}</g>`;
+  if (mood === 'sad') o += P(`M ${ex + r * 0.02} ${ey + r * 0.14} q ${r * 0.07} ${r * 0.14} 0 ${r * 0.2} q ${-r * 0.07} ${-r * 0.06} 0 ${-r * 0.2} Z`, '#74C0FC');
   if (mood === 'dizzy') o += star(-r * 0.9, hy - r * 1.1, r * 0.14, '#FFD43B') + star(r * 0.2, hy - r * 1.35, r * 0.12, '#FFD43B') + star(r * 1.0, hy - r * 1.05, r * 0.14, '#FFD43B');
   if (mood === 'angry') o += L(`M ${r * 0.8} ${hy - r * 0.9} l ${r * 0.14} ${r * 0.14} M ${r * 0.94} ${hy - r * 0.9} l ${-r * 0.14} ${r * 0.14}`, '#E8453C', 4);
   o += hairFront(look.hair, r, hy, hc);
@@ -1012,6 +1017,19 @@ Object.assign(WEARABLES, {
   'casque-astronaute': { slot: 'head', front: ({ r, hy }) => C(0, hy - r * 0.05, r * 1.32, '#DEE2E6', 'opacity=".35"') + C(0, hy - r * 0.05, r * 1.32, 'none', 'stroke="#F8F9FA" stroke-width="7"') + R(-r * 1.1, hy + r * 0.92, r * 2.2, r * 0.32, r * 0.16, '#ADB5BD') + E(-r * 0.6, hy - r * 0.75, r * 0.3, r * 0.16, '#FFFFFF', 'opacity=".7" transform="rotate(-30 ' + (-r * 0.6) + ' ' + (hy - r * 0.75) + ')"') + C(r * 0.95, hy - r * 0.9, r * 0.12, '#E8453C') },
 });
 
+/* ===== doudou éléphant & légumes ===== */
+Object.assign(ART, {
+  'doudou-elephant': () => { const c = '#B9C3CC', d = '#A3AEB8', l = '#CFD6DC';
+    return E(28, 104, 16, 10, d) + E(84, 104, 16, 10, d) + E(56, 82, 36, 32, c) + E(56, 90, 22, 18, l) + R(64, 74, 16, 14, 3, '#D9C9B6') + L('M 64 74 h 16 v 14 h -16 z', '#9AA5AF', 1.5, 'stroke-dasharray="3 2"')
+      + E(18, 40, 20, 26, d, 'transform="rotate(-15 18 40)"') + E(94, 40, 20, 26, d, 'transform="rotate(15 94 40)"') + E(18, 40, 12, 17, '#D8B9C3', 'transform="rotate(-15 18 40)" opacity=".7"') + E(94, 40, 12, 17, '#D8B9C3', 'transform="rotate(15 94 40)" opacity=".7"')
+      + C(56, 42, 28, c) + L('M 56 54 q 4 22 -10 30 q -8 4 -10 -4', c, 13) + L('M 56 54 q 4 22 -10 30', d, 2, 'opacity=".5"')
+      + C(45, 38, 4.5, '#3A3F44') + C(46, 37, 1.5, '#fff') + L('M 62 36 l 8 4 M 62 40 l 8 -4', '#3A3F44', 2.4)
+      + C(34, 52, 5, '#E8B4BE', 'opacity=".5"') + C(78, 52, 5, '#E8B4BE', 'opacity=".5"') + C(70, 20, 4, l) + C(40, 66, 3, l) + E(30, 92, 6, 4, l);
+  },
+  'brocoli': () => R(30, 44, 12, 34, 5, '#94D82D') + C(22, 30, 14, '#2F9E44') + C(48, 28, 15, '#37B24D') + C(36, 16, 15, '#40C057') + C(30, 30, 10, '#2B8A3E') + C(42, 20, 4, '#69DB7C') + C(24, 24, 3, '#69DB7C'),
+  'carotte': () => L('M 20 14 l -10 -12 M 20 14 l 0 -14 M 20 14 l 10 -12', '#40C057', 5) + P('M 6 18 Q 20 10 34 18 L 22 96 Q 20 100 18 96 Z', '#FF922B') + L('M 10 34 h 8 M 24 50 h 7 M 12 64 h 7', '#E8590C', 2.5),
+});
+
 /* ===== fonds des nouveaux lieux ===== */
 function grassBase(ground = '#6BD47E', noSnow) {
   let o = SKY(0, 0, 1600, 900) + NSTARS([[120, 80, 9], [380, 150, 7], [620, 60, 8], [900, 130, 9], [1150, 70, 7], [1420, 160, 8]]) + G(cloud(300, 150, 1.1) + cloud(1050, 110, 0.9), 'class="dayonly"');
@@ -1096,6 +1114,8 @@ const ITEMS = {
   'poney': { name: 'Poney', cat: 'animaux', price: 150, w: 240, h: 220, layer: 2, animal: 'horse' },
   /* --- boutique : miam & jeux --- */
   'pomme': { name: 'Pomme', cat: 'miam', price: 5, w: 50, h: 56, layer: 2, food: true },
+  'brocoli': { name: 'Brocoli', cat: 'miam', price: 5, w: 70, h: 80, layer: 2, food: true, veg: true },
+  'carotte': { name: 'Carotte', cat: 'miam', price: 5, w: 40, h: 100, layer: 2, food: true, veg: true },
   'croissant': { name: 'Croissant', cat: 'miam', price: 5, w: 90, h: 50, layer: 2, food: true },
   'sucette': { name: 'Sucette géante', cat: 'miam', price: 5, w: 60, h: 120, layer: 2, food: true },
   'cupcake': { name: 'Cupcake', cat: 'miam', price: 10, w: 64, h: 80, layer: 2, food: true },
@@ -1177,6 +1197,7 @@ const ITEMS = {
   'ballons': { name: 'Ballons', cat: 'miam', base: true, w: 100, h: 200, layer: 2, tap: 'bounce' },
   'peche-canards': { name: 'Pêche aux canards', cat: 'meubles', base: true, w: 300, h: 170, layer: 0, tap: 'toggle' },
   'chamboule': { name: 'Chamboule-tout', cat: 'meubles', base: true, w: 200, h: 200, layer: 0, tap: 'toggle' },
+  'doudou-elephant': { name: 'Doudou éléphant', cat: 'miam', gift: true, special: true, w: 110, h: 120, layer: 2, tap: 'elephant' },
   /* --- décor de base des lieux (ni boutique ni coffre) --- */
   'fenetre': { name: 'Fenêtre', cat: 'meubles', base: true, w: 220, h: 200, layer: 0, wall: true, tap: 'toggle' },
   'armoire': { name: 'Armoire', cat: 'meubles', base: true, w: 200, h: 300, layer: 0, tap: 'toggle' },
@@ -1389,6 +1410,7 @@ const AU = {
       case 'cluck': [0, 0.12, 0.24, 0.5].forEach((w, i) => T.tone(i === 3 ? 900 : 700, 0.08, 'square', 0.07, w, i === 3 ? 1300 : 500)); break;
       case 'baa': T.tone(420, 0.7, 'sawtooth', 0.07, 0, 380); T.tone(430, 0.7, 'triangle', 0.08, 0.02, 390); break;
       case 'piano': { const sc = [523, 587, 659, 698, 784, 880, 988, 1047]; for (let i = 0; i < 3; i++) { const f = sc[Math.floor(Math.random() * 8)]; T.tone(f, 0.6, 'triangle', 0.18, i * 0.18); T.tone(f * 2, 0.3, 'sine', 0.05, i * 0.18); } break; }
+      case 'trumpet': T.tone(260, 0.5, 'sawtooth', 0.1, 0, 520); T.tone(520, 0.4, 'sawtooth', 0.06, 0.3, 300); break;
       case 'key': T.tone(700, 0.06, 'triangle', 0.15); break;
     }
   },
@@ -1447,7 +1469,14 @@ function newState() {
     goal: null, noel: false, snow: true, noelTaskAdded: true, lookV: 2, xp: 0, days: {}, taskCounts: {}, badges: {}, bestStreak: 0, lively: true,
   };
   baseObjects(st);
+  giveElephant(st);
   return st;
+}
+function giveElephant(st) {
+  if (st.objects['i-doudou-elephant']) return;
+  st.owned['doudou-elephant'] = true;
+  st.objects['i-doudou-elephant'] = { id: 'i-doudou-elephant', kind: 'item', ref: 'doudou-elephant', room: 'chambre', x: 470, y: 712, z: 50, st: {} };
+  st.eleFoundAt = Date.now();
 }
 function isLiving(o) { return o.kind === 'char' || (o.kind === 'item' && ITEMS[o.ref] && ITEMS[o.ref].animal); }
 function floorMin(rid) { return ROOMS[rid].bg[0] === 'in' ? FLOOR_Y + 40 : 600; }
@@ -1459,6 +1488,7 @@ function loadState() {
       for (const k in fresh) if (st[k] === undefined) st[k] = fresh[k];
       baseObjects(st);
       Object.keys(LIEUX).forEach(k => { if (st.lieux[k] === undefined) st.lieux[k] = false; });
+      giveElephant(st);
       Object.values(st.objects).forEach(o => { if (o.room && ROOMS[o.room] && isLiving(o) && !(o.st && o.st.pose) && o.y < floorMin(o.room)) o.y = floorMin(o.room) + 100; });
       if (st.xp === undefined) { st.xp = (st.history || []).filter(h => !h.undone && ['coins', 'chest', 'noel'].includes(h.type)).length; st.days = {}; st.taskCounts = {}; st.badges = {}; }
       if (!st.noelTaskAdded) { if (!st.noel && !st.tasks.find(t => t.type === 'noel')) st.tasks.splice(Math.min(10, st.tasks.length), 0, { ...NOEL_TASK }); st.noelTaskAdded = true; }
@@ -1518,6 +1548,7 @@ function makeObjEl(o) {
   el.innerHTML = `<div class="sh"></div><div class="art"><div class="fw">${svg}</div></div>`;
   el.style.width = w + 'px'; el.style.height = h + 'px';
   el.style.zIndex = layer * 100000 + (o.z || 0);
+  if (o.id === ELE && o.st && o.st.hidden && o.st.under && S.objects[o.st.under]) { const fo = S.objects[o.st.under]; el.style.zIndex = ITEMS[fo.ref].layer * 100000 + (fo.z || 0) - 1; el.classList.add('hidden-ele'); }
   setPos(el, o);
   return el;
 }
@@ -1610,8 +1641,8 @@ function renderGoal() {
   b.style.display = ''; b.classList.toggle('ready', ready);
   b.innerHTML = `<span class="gic">${itemArt(d.id, d.st || {})}</span><span class="gtx"><span class="gbar"><i style="width:${pct}%"></i></span><b>${ready ? 'Je peux l’acheter !' : Math.min(S.coins, priceOf(d)) + ' / ' + priceOf(d)}</b></span>`;
 }
-function goRoom(rid) { S.screen = 'room'; S.room = rid; save(); renderScene(); renderSac(); }
-function goMap() { S.screen = 'map'; save(); renderScene(); }
+function goRoom(rid) { const from = S.screen === 'room' ? S.room : null; S.screen = 'room'; S.room = rid; maybeLoseElephant(from); save(); renderScene(); renderSac(); eleRemark(); }
+function goMap() { S.screen = 'map'; maybeLoseElephant(null); save(); renderScene(); }
 
 /* ---------- émotions & objets tenus ---------- */
 const moodTimers = {};
@@ -1638,9 +1669,45 @@ function syncHeld(co, transition) {
 function hold(co, io) {
   heldBy(co).forEach(x => { x.st.heldBy = null; x.y = co.y + 30; x.x = co.x + 110; rerenderObj(x.id); });
   io.st = io.st || {}; io.st.heldBy = co.id; rerenderObj(io.id); syncHeld(co);
+  if (io.ref === 'doudou-elephant' && S.chars[co.ref].role === 'moi') { io.st.hidden = false; setMood(co, 'love', 2500); bubble(co, 'Doudou éléphant !!!'); AU.sfx('trumpet'); setTimeout(() => AU.sfx('hug'), 400); sparkleAt(co.x, co.y - SIZE[co.id].h * 0.7, '💕', 7, 1.3); save(); return; }
   setMood(co, 'love'); bubble(co, pick(['Merci !', 'Je le garde !', 'Trop mignon !', 'À moi !'])); AU.sfx('hug'); save();
 }
+function dislikesFood(ch, id) { if (ch.role === 'moi') return !!ITEMS[id].veg; return dislikes(ch) === id; }
 function dislikes(ch) { const foods = Object.values(ITEMS).filter(d => d.food).map(d => d.id).sort(); let h = 0; for (const c of ch.id) h = (h * 31 + c.charCodeAt(0)) % 9973; return foods[h % foods.length]; }
+
+/* ---------- doudou éléphant qui se perd ---------- */
+const ELE = 'i-doudou-elephant';
+const MAISON_ROOMS = () => Object.keys(ROOMS).filter(r => ROOMS[r].lieu === 'maison');
+function eleLost() { const e = S.objects[ELE]; return !!(e && e.st && e.st.hidden); }
+function hideElephant(exceptRoom) {
+  const e = S.objects[ELE]; if (!e || e.room === null) return;
+  if (e.st && e.st.heldBy) { const co = S.objects[e.st.heldBy]; if (co && co.room === S.room && S.screen === 'room') return; }
+  const spots = Object.values(S.objects).filter(fo => fo.kind === 'item' && fo.room && MAISON_ROOMS().includes(fo.room) && fo.room !== exceptRoom && fo.id !== ELE && !ITEMS[fo.ref].wall && !ITEMS[fo.ref].flat && ITEMS[fo.ref].h >= 100 && ITEMS[fo.ref].layer <= 1);
+  if (!spots.length) return;
+  const fo = pick(spots); const d = ITEMS[fo.ref]; const side = Math.random() < 0.5 ? -1 : 1;
+  e.st = e.st || {}; e.st.heldBy = null; e.st.hidden = true; e.st.under = fo.id;
+  e.room = fo.room; e.x = Math.max(70, Math.min(1530, fo.x + side * (d.w / 2 + 4))); e.y = fo.y - 4;
+  S.eleLostAt = Date.now(); save();
+}
+function maybeLoseElephant(fromRoom) {
+  const e = S.objects[ELE]; if (!e || !e.room || eleLost() || S.lieux.maison === false) return;
+  if (Date.now() - (S.eleFoundAt || 0) < 8 * 60 * 1000) return;
+  if (S.screen === 'room' && e.room === S.room) return;
+  if (Math.random() < 0.35) hideElephant(S.screen === 'room' ? S.room : null);
+}
+function eleRemark() {
+  if (!eleLost() || S.screen !== 'room') return;
+  const moi = S.objects['c-moi']; if (!moi || moi.room !== S.room) return;
+  setTimeout(() => { if (moi.room === S.room && eleLost()) { setMood(moi, 'sad', 2600); bubble(moi, pick(['J’ai encore perdu doudou éléphant !', 'Oh non… où est doudou éléphant ?', 'Doudou éléphant ! Tu es où ?'])); } }, 900);
+}
+function foundElephant(e) {
+  e.st.hidden = false; e.st.under = null; S.eleFoundAt = Date.now(); e.z = ++S.zc;
+  rerenderObj(e.id); confetti(40); AU.sfx('tada'); setTimeout(() => AU.sfx('trumpet'), 300);
+  const moi = S.objects['c-moi'];
+  if (moi && moi.room === S.room) { setMood(moi, 'love', 2600); bubble(moi, 'Doudou éléphant !!! Tu l’as retrouvé !'); sparkleAt(moi.x, moi.y - (SIZE[moi.id] || { h: 300 }).h * 0.7, '💕', 6, 1.3); }
+  else toast('Tu as retrouvé doudou éléphant ! 🐘💕');
+  save();
+}
 
 /* ---------- le sac ---------- */
 function sacList(tab) {
@@ -1734,6 +1801,7 @@ function onMove(e) {
         AU.sfx('wear');
       }
     }
+    if (o.id === ELE && o.st && o.st.hidden) { o.st.hidden = false; o.st.under = null; S.eleFoundAt = Date.now(); confetti(30); AU.sfx('tada'); const moi = S.objects['c-moi']; if (moi && moi.room === S.room) { bubble(moi, 'Doudou éléphant !!!'); } }
     if (o.kind === 'item' && o.st && o.st.heldBy) { const co = S.objects[o.st.heldBy]; o.st.heldBy = null; if (co) setMood(co, 'surprised', 1200); }
     if (o.kind === 'char' && drag.id === o.id) { MOODS[o.id] = 'surprised'; clearTimeout(moodTimers[o.id]); drag.el = rerenderObj(o.id); drag.shake = { last: 0, dir: 0, n: 0, t: Date.now() }; }
     if (o.kind === 'char' && o.st && o.st.pose && drag.id === o.id) {
@@ -1875,8 +1943,8 @@ function wear(co, io) {
 }
 function feed(to, fo) {
   const sz = SIZE[to.id];
-  const yuck = to.kind === 'char' && dislikes(S.chars[to.ref]) === fo.ref;
-  if (yuck) { setMood(to, 'yuck', 2000); bubble(to, pick(['Beurk !', 'Bof, j’aime pas ça !', 'Berk berk !'])); AU.sfx('wrong'); fo.z = ++S.zc; fo.y = Math.max(fo.y, floorMin(S.room) + 40); rerenderObj(fo.id); save(); return; }
+  const yuck = to.kind === 'char' && dislikesFood(S.chars[to.ref], fo.ref);
+  if (yuck) { setMood(to, 'yuck', 2000); bubble(to, ITEMS[fo.ref].veg && S.chars[to.ref].role === 'moi' ? pick(['Beurk, des légumes !', 'Ça fait pas plaisir dans mon cœur !', 'Je suis choquéééée, des légumes !']) : pick(['Beurk !', 'Bof, j’aime pas ça !', 'Berk berk !'])); AU.sfx('wrong'); fo.z = ++S.zc; fo.y = Math.max(fo.y, floorMin(S.room) + 40); rerenderObj(fo.id); save(); return; }
   if (to.kind === 'char') setMood(to, 'laugh', 1500);
   bubble(to, pick(['Miam !', 'Trop bon !', 'Miam miam !', 'Encore !']));
   sparkleAt(to.x, to.y - sz.h * 0.6, '❤️', 4);
@@ -1908,10 +1976,16 @@ function tapObj(o, el) {
     const ch = S.chars[o.ref];
     let list = ch.role === 'moi' ? (S.phrases.length ? S.phrases : PHRASES.moi) : (PHRASES[ch.role] || PHRASES.perso);
     if (o.st && o.st.pose === 'lie') list = ['Zzz…', 'Ronpshhh…', 'Je fais dodo !', 'Encore 5 minutes…'];
+    if (ch.role === 'moi' && eleLost() && !(o.st && o.st.pose === 'lie')) {
+      S.eleAsk = (S.eleAsk || 0) + 1; const e = S.objects[ELE];
+      const hint = S.eleAsk % 3 === 0 ? `Je crois qu’il est dans ${{ chambre: 'la chambre', cuisine: 'la cuisine', salon: 'le salon', jardin: 'le jardin' }[e.room] || 'la maison'}…` : pick(['J’ai encore perdu doudou éléphant !', 'Tu m’aides à trouver doudou éléphant ?', 'Doudou éléphant, tu es où ?']);
+      setMood(o, 'sad', 2200); bubble(o, hint); AU.sfx('wrong'); return;
+    }
     const nel = (o.st && o.st.pose === 'lie') ? el : setMood(o, pick(['laugh', 'laugh', 'love', 'surprised']), 1500);
     bubble(o, pick(list)); anim(nel || el, 'jump'); AU.sfx('giggle'); return;
   }
   const d = ITEMS[o.ref]; const st = o.st = o.st || {}; const sz = SIZE[o.id];
+  if (o.id === ELE && st.hidden) { foundElephant(o); return; }
   if (d.animal) {
     const snd = { dog: 'bark', cat: 'meow', rabbit: 'squeak', hamster: 'squeak', bird: 'tweet', fish: 'bloop', turtle: 'hug', horse: 'neigh', unicorn: 'sparkle', dragon: 'roar', reindeer: 'sparkle', cow: 'moo', pig: 'oink', hen: 'cluck', sheep: 'baa' }[d.animal];
     AU.sfx(snd); bubble(o, ANIMAL_TALK[d.animal]); anim(el, 'jump'); sparkleAt(o.x, o.y - sz.h * 0.8, d.animal === 'unicorn' ? '✨' : '❤️', 4); return;
@@ -1933,6 +2007,7 @@ function tapObj(o, el) {
     case 'candles': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('candles'); setTimeout(() => AU.sfx('tada'), 350); sparkleAt(o.x, o.y - sz.h, '🎉', 6, 1.5); bubble(o, 'Joyeux anniversaire !'); } else AU.sfx('ding'); break;
     case 'radio': st.on = !st.on; rerenderObj(o.id); if (st.on) AU.sfx('radio'); else AU.sfx('click'); break;
     case 'disco': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('disco'); sparkleAt(o.x, o.y - sz.h * 0.4, '✨', 6, 1.6); } else AU.sfx('click'); break;
+    case 'elephant': anim(el, 'squish'); AU.sfx('trumpet'); sparkleAt(o.x, o.y - sz.h, '💕', 3); break;
     case 'piano': anim(el, 'squish'); AU.sfx('piano'); sparkleAt(o.x, o.y - sz.h, '🎵', 3); break;
     case 'gifts': st.on = true; rerenderObj(o.id); AU.sfx('tada'); sparkleAt(o.x, o.y - sz.h, '🎁', 3, 1.4); sparkleAt(o.x, o.y - sz.h, '✨', 5, 1.4); timed(2000); break;
     case 'snowglobe': anim(el, 'wiggle'); AU.sfx('sparkle'); sparkleAt(o.x, o.y - sz.h, '❄️', 7, 1.3); break;
@@ -1985,7 +2060,7 @@ function lifeTick() {
     else wander(a);
   }
   else {
-    const toys = Object.values(S.objects).filter(io => io.room === S.room && io.kind === 'item' && holdable(ITEMS[io.ref]) && !ITEMS[io.ref].animal && !(io.st && io.st.heldBy) && Math.abs(io.x - a.x) < 500);
+    const toys = Object.values(S.objects).filter(io => io.room === S.room && io.kind === 'item' && holdable(ITEMS[io.ref]) && !ITEMS[io.ref].animal && !(io.st && (io.st.heldBy || io.st.hidden)) && Math.abs(io.x - a.x) < 500);
     if (toys.length && !heldBy(a).length) { const io = pick(toys); walkTo(a, Math.max(140, Math.min(1460, io.x - 60)), Math.max(floorMin(S.room) + 40, io.y), () => { if (io.room === S.room && !(io.st && io.st.heldBy)) hold(a, io); }); }
     else if (heldBy(a).length && Math.random() < 0.5) { const io = heldBy(a)[0]; io.st.heldBy = null; io.x = a.x + 90; io.y = a.y + 20; rerenderObj(io.id); save(); }
     else wander(a);
