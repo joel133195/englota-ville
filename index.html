@@ -58,7 +58,17 @@ body.onmap .arrow, body.onmap #dots { display: none; }
 
 .obj { position: absolute; touch-action: none; }
 .obj .art { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.obj .art .fw { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.obj.flip .art .fw { transform: scaleX(-1); }
 .obj .art svg { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 100%; transform: scale(var(--eat, 1)); transition: transform .2s; }
+.obj.char .art svg { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.022); } }
+.obj.walking .art { animation: waddle .32s ease-in-out infinite alternate; }
+@keyframes waddle { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-8px); } }
+.obj.char.lifted .art { animation: dangle .5s ease-in-out infinite alternate; }
+@keyframes dangle { from { transform: translateY(-14px) scale(1.07) rotate(-6deg); } to { transform: translateY(-14px) scale(1.07) rotate(6deg); } }
+.obj.dance .art { animation: dance .5s ease-in-out infinite alternate; }
+@keyframes dance { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-18px); } }
 .obj .sh { position: absolute; left: 14%; right: 14%; bottom: -9px; height: 20px; border-radius: 50%; background: rgba(0, 0, 0, .13); }
 .obj.wall .sh, .obj.flat .sh, .obj.fixed .sh { display: none; }
 .obj.lifted { z-index: 990000 !important; pointer-events: none; }
@@ -329,6 +339,29 @@ h3 { font-size: 20px; margin: 18px 0 8px; }
 .spin-slow, .cabin { transform-box: view-box; animation: spin 16s linear infinite; }
 .bob { animation: notes 1.2s ease-in-out infinite; }
 .bulb { animation: bulb 1.2s steps(2) infinite; } @keyframes bulb { 50% { opacity: .35; } }
+
+/* niveaux, tableau de la semaine, badges */
+.progress { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 6px; }
+@media (max-width: 760px) { .progress { grid-template-columns: 1fr; } }
+.lvlcard, .weekcard { background: #F3F0FF; border-radius: 22px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.weekcard { background: #FFF4E6; flex-direction: column; align-items: stretch; gap: 8px; }
+.lvl, .lvlbig { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(#B197FC, #7950F2); color: #fff; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); flex: none; }
+.lvlbig { width: 120px; height: 120px; font-size: 64px; margin: 10px auto; }
+.lvltx { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+.lvltx b { font-size: 18px; color: #5F3DC4; }
+.lvltx small { font-size: 13px; color: #868E96; font-weight: 700; }
+.lbar { display: block; height: 12px; border-radius: 6px; background: #E5DBFF; overflow: hidden; }
+.lbar i { display: block; height: 100%; background: linear-gradient(90deg, #B197FC, #F783AC); border-radius: 6px; }
+.wdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.wd { background: #fff; border-radius: 14px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; color: #ADB5BD; font-size: 13px; }
+.wd i { font-style: normal; font-size: 24px; height: 28px; }
+.wd.today { box-shadow: inset 0 0 0 3px #FFA94D; color: #E8590C; }
+.wd.done { background: #FFE8CC; color: #E8590C; }
+.streak { font-size: 15px; font-weight: 700; color: #A9744F; text-align: center; }
+.badgeic { font-size: 54px; height: 100px; display: flex; align-items: center; justify-content: center; }
+.icard.mystery .badgeic { filter: grayscale(1); opacity: .25; }
+.icard .how { font-size: 12px; color: #868E96; text-align: center; font-weight: 600; }
+.badgebig { font-size: 96px; line-height: 1.1; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -527,12 +560,36 @@ function drawChar(look, wear, g, opts = {}) {
   o += E(0, hy, r * 1.04, r * 0.98, skD) + E(-r * 0.07, hy - r * 0.05, r * 0.95, r * 0.9, skin);
   // visage
   const ec = look.eyes || EYEC[0], brow = shade(hc, -0.2);
-  o += L(`M ${-r * 0.5} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4) + L(`M ${r * 0.24} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4);
-  if (opts.sleep) o += L(`M ${-r * 0.47} ${hy + r * 0.08} q ${r * 0.1} ${r * 0.09} ${r * 0.2} 0`, '#2B2B3A', 3) + L(`M ${r * 0.27} ${hy + r * 0.08} q ${r * 0.1} ${r * 0.09} ${r * 0.2} 0`, '#2B2B3A', 3);
-  else o += `<g class="eyes" style="animation-delay:${opts.blink || 0}s">` + E(-r * 0.37, hy + r * 0.07, r * 0.09, r * 0.125, ec) + E(r * 0.37, hy + r * 0.07, r * 0.09, r * 0.125, ec) + C(-r * 0.34, hy + r * 0.02, r * 0.035, '#fff') + C(r * 0.4, hy + r * 0.02, r * 0.035, '#fff') + '</g>';
+  const mood = opts.sleep ? 'sleep' : opts.mood;
+  const ex = r * 0.37, ey = hy + r * 0.07, dk = '#2B2B3A';
+  // sourcils
+  if (mood === 'angry') o += L(`M ${-r * 0.52} ${hy - r * 0.28} L ${-r * 0.24} ${hy - r * 0.16}`, brow, 4) + L(`M ${r * 0.52} ${hy - r * 0.28} L ${r * 0.24} ${hy - r * 0.16}`, brow, 4);
+  else if (mood === 'surprised' || mood === 'dizzy') o += L(`M ${-r * 0.5} ${hy - r * 0.3} q ${r * 0.13} ${-r * 0.12} ${r * 0.26} 0`, brow, 3.4) + L(`M ${r * 0.24} ${hy - r * 0.3} q ${r * 0.13} ${-r * 0.12} ${r * 0.26} 0`, brow, 3.4);
+  else if (mood === 'yuck') o += L(`M ${-r * 0.52} ${hy - r * 0.16} L ${-r * 0.24} ${hy - r * 0.24}`, brow, 3.4) + L(`M ${r * 0.52} ${hy - r * 0.16} L ${r * 0.24} ${hy - r * 0.24}`, brow, 3.4);
+  else o += L(`M ${-r * 0.5} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4) + L(`M ${r * 0.24} ${hy - r * 0.2} q ${r * 0.13} ${-r * 0.1} ${r * 0.26} 0`, brow, 3.4);
+  // yeux
+  if (mood === 'sleep') o += L(`M ${-ex - r * 0.1} ${ey} q ${r * 0.1} ${r * 0.09} ${r * 0.2} 0`, dk, 3) + L(`M ${ex - r * 0.1} ${ey} q ${r * 0.1} ${r * 0.09} ${r * 0.2} 0`, dk, 3);
+  else if (mood === 'laugh') o += L(`M ${-ex - r * 0.11} ${ey + r * 0.03} q ${r * 0.11} ${-r * 0.14} ${r * 0.22} 0`, dk, 3.4) + L(`M ${ex - r * 0.11} ${ey + r * 0.03} q ${r * 0.11} ${-r * 0.14} ${r * 0.22} 0`, dk, 3.4);
+  else if (mood === 'love') o += heart(-ex, ey, r * 0.15, '#FF4D7E') + heart(ex, ey, r * 0.15, '#FF4D7E');
+  else if (mood === 'yuck') o += L(`M ${-ex - r * 0.1} ${ey - r * 0.07} l ${r * 0.18} ${r * 0.07} l ${-r * 0.18} ${r * 0.07}`, dk, 3.2) + L(`M ${ex + r * 0.1} ${ey - r * 0.07} l ${-r * 0.18} ${r * 0.07} l ${r * 0.18} ${r * 0.07}`, dk, 3.2);
+  else if (mood === 'dizzy') o += L(`M ${-ex - r * 0.09} ${ey - r * 0.09} l ${r * 0.18} ${r * 0.18} M ${-ex + r * 0.09} ${ey - r * 0.09} l ${-r * 0.18} ${r * 0.18}`, dk, 3.2) + L(`M ${ex - r * 0.09} ${ey - r * 0.09} l ${r * 0.18} ${r * 0.18} M ${ex + r * 0.09} ${ey - r * 0.09} l ${-r * 0.18} ${r * 0.18}`, dk, 3.2);
+  else if (mood === 'surprised') o += C(-ex, ey, r * 0.15, '#FFFFFF') + C(ex, ey, r * 0.15, '#FFFFFF') + C(-ex, ey, r * 0.08, dk) + C(ex, ey, r * 0.08, dk);
+  else o += `<g class="eyes" style="animation-delay:${opts.blink || 0}s">` + E(-ex, ey, r * 0.09, r * 0.125, ec) + E(ex, ey, r * 0.09, r * 0.125, ec) + C(-r * 0.34, hy + r * 0.02, r * 0.035, '#fff') + C(r * 0.4, hy + r * 0.02, r * 0.035, '#fff') + '</g>';
   o += E(0, hy + r * 0.24, r * 0.075, r * 0.055, skDD, 'opacity=".55"');
-  o += E(-r * 0.62, hy + r * 0.33, r * 0.17, r * 0.11, '#FF7F98', 'opacity=".45"') + E(r * 0.62, hy + r * 0.33, r * 0.17, r * 0.11, '#FF7F98', 'opacity=".45"');
-  o += `<g class="mouth">` + P(`M ${-r * 0.17} ${hy + r * 0.37} Q 0 ${hy + r * 0.62} ${r * 0.17} ${hy + r * 0.37} Q 0 ${hy + r * 0.43} ${-r * 0.17} ${hy + r * 0.37} Z`, '#9C3A3A') + E(0, hy + r * 0.5, r * 0.075, r * 0.04, '#FF8FA3') + '</g>';
+  o += E(-r * 0.62, hy + r * 0.33, r * 0.17, r * 0.11, mood === 'yuck' ? '#8CE99A' : '#FF7F98', `opacity="${mood === 'love' || mood === 'laugh' ? 0.75 : 0.45}"`) + E(r * 0.62, hy + r * 0.33, r * 0.17, r * 0.11, mood === 'yuck' ? '#8CE99A' : '#FF7F98', `opacity="${mood === 'love' || mood === 'laugh' ? 0.75 : 0.45}"`);
+  // bouche
+  const my = hy + r * 0.37;
+  let mouth;
+  if (mood === 'laugh') mouth = P(`M ${-r * 0.24} ${my - r * 0.02} Q 0 ${my + r * 0.4} ${r * 0.24} ${my - r * 0.02} Z`, '#9C3A3A') + E(0, my + r * 0.2, r * 0.11, r * 0.06, '#FF8FA3');
+  else if (mood === 'surprised') mouth = E(0, my + r * 0.08, r * 0.09, r * 0.12, '#9C3A3A');
+  else if (mood === 'angry') mouth = L(`M ${-r * 0.15} ${my + r * 0.12} Q 0 ${my - r * 0.02} ${r * 0.15} ${my + r * 0.12}`, '#8A3B3B', 3.4);
+  else if (mood === 'yuck') mouth = L(`M ${-r * 0.18} ${my + r * 0.06} q ${r * 0.06} ${-r * 0.08} ${r * 0.12} 0 q ${r * 0.06} ${r * 0.08} ${r * 0.12} 0 q ${r * 0.06} ${-r * 0.08} ${r * 0.12} 0`, '#8A3B3B', 3) + P(`M ${r * 0.02} ${my + r * 0.07} q ${r * 0.05} ${r * 0.16} ${r * 0.1} 0 Z`, '#FF8FA3');
+  else if (mood === 'dizzy') mouth = L(`M ${-r * 0.15} ${my + r * 0.06} q ${r * 0.07} ${-r * 0.08} ${r * 0.15} 0 q ${r * 0.08} ${r * 0.08} ${r * 0.15} 0`, '#8A3B3B', 3);
+  else if (mood === 'sleep') mouth = E(0, my + r * 0.06, r * 0.06, r * 0.05, '#9C3A3A');
+  else mouth = P(`M ${-r * 0.17} ${my} Q 0 ${my + r * 0.25} ${r * 0.17} ${my} Q 0 ${my + r * 0.06} ${-r * 0.17} ${my} Z`, '#9C3A3A') + E(0, my + r * 0.13, r * 0.075, r * 0.04, '#FF8FA3');
+  o += `<g class="mouth">${mouth}</g>`;
+  if (mood === 'dizzy') o += star(-r * 0.9, hy - r * 1.1, r * 0.14, '#FFD43B') + star(r * 0.2, hy - r * 1.35, r * 0.12, '#FFD43B') + star(r * 1.0, hy - r * 1.05, r * 0.14, '#FFD43B');
+  if (mood === 'angry') o += L(`M ${r * 0.8} ${hy - r * 0.9} l ${r * 0.14} ${r * 0.14} M ${r * 0.94} ${hy - r * 0.9} l ${-r * 0.14} ${r * 0.14}`, '#E8453C', 4);
   o += hairFront(look.hair, r, hy, hc);
   if (look.hair !== 'bebe') o += L(`M ${-r * 0.62} ${hy - r * 0.62} Q ${-r * 0.3} ${hy - r * 0.92} ${r * 0.1} ${hy - r * 0.86}`, shade(hc, 0.35), 4.5, 'opacity=".55"');
   if (look.extra === 'toque') o += extraWear('toque', g);
@@ -544,6 +601,12 @@ function drawChar(look, wear, g, opts = {}) {
   return o;
 }
 
+function handPos(ch, o) {
+  const g = charGeom(ch.look.size, o.st && o.st.pose);
+  const face = (o.st && o.st.face) || 1;
+  const hx = (g.tw / 2 + 2) * face, hy2 = g.torsoTop + 6 + g.al;
+  return { x: o.x + hx * CHAR_K, y: o.y + (hy2 - 4) * CHAR_K };
+}
 function charSVG(ch, opts = {}) {
   const pose = opts.pose;
   const g = charGeom(ch.look.size, pose);
@@ -1381,7 +1444,7 @@ function newState() {
     tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)), pending: {}, history: [], chests: 0, chestsOpened: 0, pin: null,
     phrases: PHRASES.moi.slice(), music: true, sfx: true, night: false, paint: {}, screen: 'map', room: 'chambre',
     zc: 100, created: 0, queue: [], sacTab: 'persos', atSel: 'moi', earned: 0,
-    goal: null, noel: false, snow: true, noelTaskAdded: true, lookV: 2,
+    goal: null, noel: false, snow: true, noelTaskAdded: true, lookV: 2, xp: 0, days: {}, taskCounts: {}, badges: {}, bestStreak: 0, lively: true,
   };
   baseObjects(st);
   return st;
@@ -1397,6 +1460,7 @@ function loadState() {
       baseObjects(st);
       Object.keys(LIEUX).forEach(k => { if (st.lieux[k] === undefined) st.lieux[k] = false; });
       Object.values(st.objects).forEach(o => { if (o.room && ROOMS[o.room] && isLiving(o) && !(o.st && o.st.pose) && o.y < floorMin(o.room)) o.y = floorMin(o.room) + 100; });
+      if (st.xp === undefined) { st.xp = (st.history || []).filter(h => !h.undone && ['coins', 'chest', 'noel'].includes(h.type)).length; st.days = {}; st.taskCounts = {}; st.badges = {}; }
       if (!st.noelTaskAdded) { if (!st.noel && !st.tasks.find(t => t.type === 'noel')) st.tasks.splice(Math.min(10, st.tasks.length), 0, { ...NOEL_TASK }); st.noelTaskAdded = true; }
       if (!st.lookV) { ['moi', 'maman'].forEach(id => { const c = st.chars[id]; if (c && c.look.skin === SKINS[0] && c.look.hair === 'long') c.look = { ...c.look, skin: BASE_CHARS[id].look.skin, hair: BASE_CHARS[id].look.hair, hairColor: BASE_CHARS[id].look.hairColor }; }); st.lookV = 2; }
       for (const id in st.objects) { const o = st.objects[id]; if (o.kind === 'item' && !ITEMS[o.ref]) delete st.objects[id]; }
@@ -1426,7 +1490,7 @@ function toLogical(cx, cy) { const r = stage.getBoundingClientRect(); return { x
 function inRect(el, cx, cy, pad = 0) { if (!el || el.offsetParent === null && el !== document.body) return false; const r = el.getBoundingClientRect(); return cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad; }
 
 /* ---------- rendu ---------- */
-const SIZE = {};
+const SIZE = {}; const MOODS = {}; const BUSY = {}; let lastTouch = 0;
 function catOf(o) { return o.kind === 'char' ? 'persos' : ITEMS[o.ref].cat; }
 function itemArt(id, st = {}) {
   const d = ITEMS[id];
@@ -1438,8 +1502,9 @@ function makeObjEl(o) {
   el.className = 'obj'; el.dataset.id = o.id;
   let w, h, svg, layer = 2;
   if (o.kind === 'char') {
-    const cs = charSVG(S.chars[o.ref], { blink: rnd(0, 4).toFixed(2), pose: o.st && o.st.pose });
+    const cs = charSVG(S.chars[o.ref], { blink: rnd(0, 4).toFixed(2), pose: o.st && o.st.pose, mood: MOODS[o.id] });
     w = cs.w; h = cs.h; svg = cs.svg; el.classList.add('char'); el.dataset.kind = 'char';
+    if (o.st && o.st.face === -1 && !(o.st && o.st.pose === 'lie')) el.classList.add('flip');
   } else {
     const d = ITEMS[o.ref]; w = d.w; h = d.h; svg = itemArt(o.ref, o.st || {}); layer = d.layer;
     if (d.animal) el.dataset.kind = 'animal';
@@ -1449,7 +1514,8 @@ function makeObjEl(o) {
     if (d.food && o.st && o.st.bites) el.style.setProperty('--eat', 1 - 0.25 * o.st.bites);
   }
   SIZE[o.id] = { w, h };
-  el.innerHTML = `<div class="sh"></div><div class="art">${svg}</div>`;
+  if (o.kind === 'item' && ITEMS[o.ref].animal && o.st && o.st.face === 1) el.classList.add('flip');
+  el.innerHTML = `<div class="sh"></div><div class="art"><div class="fw">${svg}</div></div>`;
   el.style.width = w + 'px'; el.style.height = h + 'px';
   el.style.zIndex = layer * 100000 + (o.z || 0);
   setPos(el, o);
@@ -1481,6 +1547,7 @@ function renderRoom() {
   bgEl.innerHTML = svgWrap('0 0 1600 900', roomBG(rid), 'width="1600" height="900" preserveAspectRatio="none"');
   objsEl.innerHTML = '';
   Object.values(S.objects).filter(o => o.room === rid).forEach(o => objsEl.appendChild(makeObjEl(o)));
+  Object.values(S.objects).filter(o => o.room === rid && o.kind === 'char').forEach(o => syncHeld(o));
   if (r.bg[0] === 'in') setMainColors(shade(S.paint[rid] ? PAINT_COLORS[S.paint[rid]] : r.bg[1], -0.1), shade(r.bg[2], -0.1)); else { setMainColors('#9BDBFF', '#69DB7C', true); if (r.ground) mainEl.style.setProperty('--c2', r.ground); }
   const rooms = LIEUX[r.lieu].rooms, i = rooms.indexOf(rid);
   $('#arrow-l').classList.toggle('hide', i <= 0);
@@ -1546,6 +1613,35 @@ function renderGoal() {
 function goRoom(rid) { S.screen = 'room'; S.room = rid; save(); renderScene(); renderSac(); }
 function goMap() { S.screen = 'map'; save(); renderScene(); }
 
+/* ---------- émotions & objets tenus ---------- */
+const moodTimers = {};
+function setMood(o, mood, ms = 1800) {
+  if (!o || o.kind !== 'char') return null;
+  clearTimeout(moodTimers[o.id]);
+  if (mood) MOODS[o.id] = mood; else delete MOODS[o.id];
+  const el = drag && drag.id === o.id ? null : rerenderObj(o.id);
+  if (mood && ms) moodTimers[o.id] = setTimeout(() => { delete MOODS[o.id]; if (!(drag && drag.id === o.id)) rerenderObj(o.id); }, ms);
+  return el;
+}
+function holdable(d) { return d && !d.wear && !d.food && !d.paint && !d.wall && d.layer === 2 && d.w <= 150 && d.h <= 210 && d.animal !== 'fish'; }
+function heldBy(co) { return Object.values(S.objects).filter(io => io.kind === 'item' && io.st && io.st.heldBy === co.id); }
+function syncHeld(co, transition) {
+  if (!co || co.kind !== 'char') return;
+  heldBy(co).forEach(io => {
+    if (co.room !== io.room) io.room = co.room;
+    if (co.st && co.st.pose === 'lie') { io.st.heldBy = null; io.y = co.y + 40; io.x = co.x + 80; rerenderObj(io.id); return; }
+    const hp = handPos(S.chars[co.ref], co); const d = ITEMS[io.ref];
+    io.x = hp.x; io.y = hp.y + d.h * 0.45; io.z = (co.z || 0) + 0.5;
+    const el = objEl(io.id); if (el) { el.style.transition = transition || ''; setPos(el, io); el.style.zIndex = drag && drag.id === co.id ? 990001 : 200000 + io.z; }
+  });
+}
+function hold(co, io) {
+  heldBy(co).forEach(x => { x.st.heldBy = null; x.y = co.y + 30; x.x = co.x + 110; rerenderObj(x.id); });
+  io.st = io.st || {}; io.st.heldBy = co.id; rerenderObj(io.id); syncHeld(co);
+  setMood(co, 'love'); bubble(co, pick(['Merci !', 'Je le garde !', 'Trop mignon !', 'À moi !'])); AU.sfx('hug'); save();
+}
+function dislikes(ch) { const foods = Object.values(ITEMS).filter(d => d.food).map(d => d.id).sort(); let h = 0; for (const c of ch.id) h = (h * 31 + c.charCodeAt(0)) % 9973; return foods[h % foods.length]; }
+
 /* ---------- le sac ---------- */
 function sacList(tab) {
   return Object.values(S.objects).filter(o => o.room === null && catOf(o) === tab)
@@ -1570,6 +1666,8 @@ function renderSac() {
 function flashSacCard(id) { const c = $(`#sac-cards .card[data-id="${id}"]`); if (c) { c.classList.add('new'); c.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' }); } }
 function toSac(o, opts = {}) {
   if (o.kind === 'item' && o.worn) unwear(o);
+  if (o.st && o.st.heldBy) o.st.heldBy = null;
+  if (o.kind === 'char') heldBy(o).forEach(io => { io.st.heldBy = null; io.y = Math.max(io.y, floorMin(io.room) + 80); rerenderObj(io.id); });
   o.room = null;
   const el = objEl(o.id); if (el) { el.classList.add('tosac'); setTimeout(() => el.remove(), 260); }
   S.sacTab = catOf(o); renderSac(); flashSacCard(o.id);
@@ -1593,6 +1691,8 @@ function onObjDown(e) {
   const el = e.target.closest('.obj'); if (!el) return;
   e.preventDefault();
   const o = S.objects[el.dataset.id]; if (!o) return;
+  lastTouch = Date.now();
+  if (BUSY[o.id]) { delete BUSY[o.id]; el.style.transition = ''; el.classList.remove('walking', 'dance'); }
   const p = toLogical(e.clientX, e.clientY);
   const slotEl = o.kind === 'char' ? e.target.closest('[data-slot]') : null;
   drag = { pid: e.pointerId, id: o.id, el, sx: e.clientX, sy: e.clientY, moved: false, dead: false, offX: p.x - o.x, offY: p.y - o.y, slot: slotEl ? slotEl.dataset.slot : null, hover: null };
@@ -1600,12 +1700,12 @@ function onObjDown(e) {
 function onSacDown(e) {
   const card = e.target.closest('.card'); if (!card || drag) return;
   AU.unlock();
-  sacPress = { pid: e.pointerId, id: card.dataset.id, sx: e.clientX, sy: e.clientY, card };
+  sacPress = { pid: e.pointerId, id: card.dataset.id, sx: e.clientX, sy: e.clientY, card }; lastTouch = Date.now();
 }
 function onMove(e) {
   if (sacPress && e.pointerId === sacPress.pid && !drag) {
     const dx = e.clientX - sacPress.sx, dy = e.clientY - sacPress.sy;
-    if (dy < -14 && Math.abs(dy) > Math.abs(dx) * 0.8 && S.screen === 'room') {
+    if (((dy < -12 && -dy > Math.abs(dx) * 0.45) || e.clientY < $('#drawer').getBoundingClientRect().top - 4) && S.screen === 'room') {
       const o = S.objects[sacPress.id]; sacPress = null;
       if (!o) return;
       const p = toLogical(e.clientX, e.clientY);
@@ -1634,6 +1734,8 @@ function onMove(e) {
         AU.sfx('wear');
       }
     }
+    if (o.kind === 'item' && o.st && o.st.heldBy) { const co = S.objects[o.st.heldBy]; o.st.heldBy = null; if (co) setMood(co, 'surprised', 1200); }
+    if (o.kind === 'char' && drag.id === o.id) { MOODS[o.id] = 'surprised'; clearTimeout(moodTimers[o.id]); drag.el = rerenderObj(o.id); drag.shake = { last: 0, dir: 0, n: 0, t: Date.now() }; }
     if (o.kind === 'char' && o.st && o.st.pose && drag.id === o.id) {
       o.st.pose = null; o.st.seat = null; const p = toLogical(e.clientX, e.clientY);
       drag.el = rerenderObj(o.id); const h = SIZE[o.id].h; drag.offX = 0; drag.offY = -h * 0.55; o.y = p.y + h * 0.55; o.x = p.x;
@@ -1645,6 +1747,11 @@ function onMove(e) {
   o.x = Math.max(20, Math.min(1580, p.x - drag.offX));
   o.y = Math.max(60, Math.min(905, p.y - drag.offY));
   setPos(drag.el, o);
+  if (o.kind === 'char') {
+    syncHeld(o);
+    const sh = drag.shake; if (sh) { const dx = e.clientX - (sh.lx || e.clientX); sh.lx = e.clientX; if (Math.abs(dx) > 6) { const dir = Math.sign(dx); if (dir !== sh.dir) { sh.dir = dir; sh.n++; } } if (Date.now() - sh.t > 900) { sh.t = Date.now(); sh.n = 0; } if (sh.n >= 6 && MOODS[o.id] !== 'dizzy') { MOODS[o.id] = 'dizzy'; drag.el = rerenderObj(o.id); drag.el.classList.add('lifted'); bubble(o, 'La tête qui tourne !'); AU.sfx('boing'); } }
+    if (o.x !== drag.lastX) { const f = o.x < (drag.lastX || o.x) ? -1 : 1; if (drag.lastX !== undefined && Math.abs(o.x - drag.lastX) > 3 && f !== ((o.st && o.st.face) || 1)) { o.st = o.st || {}; o.st.face = f; drag.el.classList.toggle('flip', f === -1); } drag.lastX = o.x; }
+  }
   // survols
   $('#drawer').classList.toggle('hover', inRect($('#drawer'), e.clientX, e.clientY));
   const tgt = dropTarget(o, e.clientX, e.clientY) || (seatTarget(o, e.clientX, e.clientY) || {}).el;
@@ -1665,9 +1772,9 @@ function carryToRoom(dir) {
   if (!drag) return;
   const o = S.objects[drag.id]; const rooms = LIEUX[ROOMS[S.room].lieu].rooms; const i = rooms.indexOf(S.room) + dir;
   if (i < 0 || i >= rooms.length) return;
-  S.room = rooms[i]; o.room = S.room; o.x = dir < 0 ? 1450 : 150;
+  S.room = rooms[i]; o.room = S.room; o.x = dir < 0 ? 1450 : 150; if (o.kind === 'char') heldBy(o).forEach(io => io.room = S.room);
   renderScene();
-  drag.el = objEl(o.id); drag.el.classList.add('lifted'); drag.hover = null;
+  drag.el = objEl(o.id); drag.el.classList.add('lifted'); drag.hover = null; if (o.kind === 'char') syncHeld(o);
   AU.sfx('whoosh');
 }
 function seatTarget(o, cx, cy) {
@@ -1679,26 +1786,29 @@ function seatTarget(o, cx, cy) {
   }
   return null;
 }
-function sitOn(o, t, cx) {
-  const { fo, d } = t; const p = toLogical(cx, 0);
+function sitOn(o, t, cx) { sitAt(o, t.fo, t.d, toLogical(cx, 0).x); }
+function sitAt(o, fo, d, px) {
+  const p = { x: px };
   const left = fo.x - d.w / 2, top = fo.y - d.h;
   let best = d.seats[0]; d.seats.forEach(sp => { if (Math.abs(left + sp[0] - p.x) < Math.abs(left + best[0] - p.x)) best = sp; });
   o.st = o.st || {}; o.st.pose = d.pose; o.st.seat = fo.id;
   o.x = left + best[0]; o.y = top + best[1] + (d.pose === 'lie' ? 0 : 6); o.z = ++S.zc;
-  const el = rerenderObj(o.id); if (el) el.classList.add('land');
+  delete MOODS[o.id];
+  const el = rerenderObj(o.id); if (el) el.classList.add('land'); syncHeld(o);
   bubble(o, d.pose === 'lie' ? pick(['Bonne nuit !', 'Dodo…', 'Zzz…']) : pick(['Ahh, on est bien !', 'Je m’assois !', 'Trop confortable !']));
   AU.sfx('hug'); save();
 }
 function dropTarget(o, cx, cy) {
   if (o.kind !== 'item') return null;
   const d = ITEMS[o.ref];
-  if (!d.wear && !d.food) return null;
+  if (!d.wear && !d.food && !holdable(d)) return null;
   const els = document.elementsFromPoint(cx, cy);
   for (const el of els) {
     const ob = el.closest && el.closest('.obj');
     if (!ob || ob.dataset.id === o.id) continue;
     if (d.wear && ob.dataset.kind === 'char') return ob;
     if (d.food && (ob.dataset.kind === 'char' || ob.dataset.kind === 'animal')) return ob;
+    if (!d.food && holdable(d) && ob.dataset.kind === 'char') return ob;
   }
   return null;
 }
@@ -1723,6 +1833,7 @@ function onUp(e) {
   if (!dd.moved) { if (!dd.dead) tapObj(o, dd.el); return; }
   if (dd.dead) return;
   dd.el.classList.remove('lifted');
+  if (o.kind === 'char') delete MOODS[o.id];
   if (e.type === 'pointerup' && inRect($('#drawer'), e.clientX, e.clientY)) { if (o.st) { o.st.pose = null; o.st.seat = null; } toSac(o); return; }
   if (o.kind === 'char' && e.type === 'pointerup') { const t = seatTarget(o, e.clientX, e.clientY); if (t) { sitOn(o, t, e.clientX); return; } }
   const tgt = e.type === 'pointerup' ? dropTarget(o, e.clientX, e.clientY) : null;
@@ -1730,6 +1841,7 @@ function onUp(e) {
     const d = ITEMS[o.ref];
     if (tgt && d.wear) { wear(S.objects[tgt.dataset.id], o); return; }
     if (tgt && d.food) { feed(S.objects[tgt.dataset.id], o); return; }
+    if (tgt && holdable(d)) { hold(S.objects[tgt.dataset.id], o); return; }
     if (d.paint && ROOMS[S.room].bg[0] === 'in' && o.y < FLOOR_Y - 40) { paintRoom(d.paint, o); return; }
     if (d.layer === 1 && o.y < FLOOR_Y + 30) { o.y = FLOOR_Y + 30 + rnd(0, 40); }
   }
@@ -1738,7 +1850,9 @@ function onUp(e) {
     if (!onFurniture) o.y = floorMin(S.room) + 60 + rnd(0, 60);
   }
   o.z = ++S.zc;
+  if (o.kind === 'char') { delete MOODS[o.id]; }
   const el = rerenderObj(o.id); if (el) el.classList.add('land');
+  if (o.kind === 'char') { syncHeld(o); if (Math.random() < 0.5) setMood(o, 'laugh', 1200); }
   AU.sfx('drop'); save();
 }
 
@@ -1753,13 +1867,17 @@ function wear(co, io) {
   if (prev && prev !== io.ref && S.objects['i-' + prev]) { const po = S.objects['i-' + prev]; po.worn = null; po.room = null; }
   ch.wear[slot] = io.ref; io.room = null; io.worn = ch.id;
   const el = objEl(io.id); if (el) el.remove();
-  const cel = rerenderObj(co.id); if (cel) cel.classList.add('jump');
+  MOODS[co.id] = 'love'; clearTimeout(moodTimers[co.id]); moodTimers[co.id] = setTimeout(() => { delete MOODS[co.id]; rerenderObj(co.id); }, 1800);
+  const cel = rerenderObj(co.id); if (cel) cel.classList.add('jump'); syncHeld(co);
   bubble(co, pick(['Trop beau !', 'J’adore !', 'Waouh !', 'Trop stylé !']));
   sparkleAt(co.x, co.y - SIZE[co.id].h * 0.7, '✨', 6);
   AU.sfx('wear'); renderSac(); save();
 }
 function feed(to, fo) {
   const sz = SIZE[to.id];
+  const yuck = to.kind === 'char' && dislikes(S.chars[to.ref]) === fo.ref;
+  if (yuck) { setMood(to, 'yuck', 2000); bubble(to, pick(['Beurk !', 'Bof, j’aime pas ça !', 'Berk berk !'])); AU.sfx('wrong'); fo.z = ++S.zc; fo.y = Math.max(fo.y, floorMin(S.room) + 40); rerenderObj(fo.id); save(); return; }
+  if (to.kind === 'char') setMood(to, 'laugh', 1500);
   bubble(to, pick(['Miam !', 'Trop bon !', 'Miam miam !', 'Encore !']));
   sparkleAt(to.x, to.y - sz.h * 0.6, '❤️', 4);
   const tel = objEl(to.id); if (tel) { tel.classList.remove('jump'); void tel.offsetWidth; tel.classList.add('jump'); }
@@ -1790,7 +1908,8 @@ function tapObj(o, el) {
     const ch = S.chars[o.ref];
     let list = ch.role === 'moi' ? (S.phrases.length ? S.phrases : PHRASES.moi) : (PHRASES[ch.role] || PHRASES.perso);
     if (o.st && o.st.pose === 'lie') list = ['Zzz…', 'Ronpshhh…', 'Je fais dodo !', 'Encore 5 minutes…'];
-    bubble(o, pick(list)); anim(el, 'jump'); AU.sfx('giggle'); return;
+    const nel = (o.st && o.st.pose === 'lie') ? el : setMood(o, pick(['laugh', 'laugh', 'love', 'surprised']), 1500);
+    bubble(o, pick(list)); anim(nel || el, 'jump'); AU.sfx('giggle'); return;
   }
   const d = ITEMS[o.ref]; const st = o.st = o.st || {}; const sz = SIZE[o.id];
   if (d.animal) {
@@ -1823,6 +1942,57 @@ function tapObj(o, el) {
   save();
 }
 
+/* ---------- vie autonome ---------- */
+function actorsHere() {
+  return Object.values(S.objects).filter(o => o.room === S.room && !BUSY[o.id] && (o.kind === 'char' || (o.kind === 'item' && ITEMS[o.ref].animal && !['fish', 'turtle'].includes(ITEMS[o.ref].animal) && !(o.st && o.st.heldBy))));
+}
+function musicOn() { return Object.values(S.objects).some(o => o.room === S.room && o.kind === 'item' && ['radio', 'boule-disco', 'piano'].includes(o.ref) && o.st && o.st.on); }
+function walkTo(o, tx, ty, done) {
+  const el = objEl(o.id); if (!el) { done && done(); return; }
+  const dist = Math.hypot(tx - o.x, ty - o.y); const dur = Math.max(0.8, dist / 190);
+  o.st = o.st || {}; const f = tx < o.x ? -1 : 1;
+  if (f !== (o.st.face || 1)) { o.st.face = f; }
+  el.classList.toggle('flip', o.kind === 'item' ? f === 1 : f === -1);
+  BUSY[o.id] = true; el.classList.add('walking');
+  el.style.transition = `left ${dur}s linear, top ${dur}s linear`;
+  o.x = tx; o.y = ty; setPos(el, o); if (o.kind === 'char') syncHeld(o, el.style.transition);
+  setTimeout(() => { if (!BUSY[o.id]) return; delete BUSY[o.id]; const e2 = objEl(o.id); if (e2) { e2.style.transition = ''; e2.classList.remove('walking'); } heldBy(o).forEach(io => { const ie = objEl(io.id); if (ie) ie.style.transition = ''; }); save(); done && done(); }, dur * 1000 + 50);
+}
+function wander(o) {
+  const fm = floorMin(S.room) + 40;
+  const tx = Math.max(140, Math.min(1460, o.x + rnd(-380, 380))), ty = Math.max(fm, Math.min(885, o.y + rnd(-70, 70)));
+  walkTo(o, tx, ty);
+}
+function lifeTick() {
+  if (!S || S.lively === false || S.screen !== 'room' || drag || document.hidden || $('.overlay') || Date.now() - lastTouch < 4000) return;
+  const actors = actorsHere(); if (!actors.length) return;
+  const a = pick(actors); const r = Math.random(); const sz = SIZE[a.id] || { h: 200 };
+  if (a.kind === 'item') { if (r < 0.65) wander(a); else { const el = objEl(a.id); anim(el, 'jump'); if (Math.random() < 0.4) bubble(a, ANIMAL_TALK[ITEMS[a.ref].animal]); } return; }
+  const el = objEl(a.id); const ch = S.chars[a.ref];
+  if (a.st && a.st.pose) { if (r < 0.35) { a.st.pose = null; a.st.seat = null; a.y = floorMin(S.room) + 100 + rnd(0, 120); delete MOODS[a.id]; const e2 = rerenderObj(a.id); e2 && e2.classList.add('land'); syncHeld(a); save(); } else if (a.st.pose === 'lie' && Math.random() < 0.4) bubble(a, 'Zzz…'); return; }
+  if (musicOn() && r < 0.6) { el && el.classList.add('dance'); BUSY[a.id] = true; setTimeout(() => { delete BUSY[a.id]; const e2 = objEl(a.id); e2 && e2.classList.remove('dance'); }, 3200); return; }
+  if (r < 0.42) wander(a);
+  else if (r < 0.55) { setMood(a, 'laugh', 1200); anim(objEl(a.id), 'jump'); if (Math.random() < 0.5) bubble(a, pick(['Coucou !', 'Youpi !', 'Hihi !'])); }
+  else if (r < 0.66) { el && el.classList.add('dance'); BUSY[a.id] = true; setTimeout(() => { delete BUSY[a.id]; const e2 = objEl(a.id); e2 && e2.classList.remove('dance'); }, 2600); }
+  else if (r < 0.78) {
+    const seats = Object.values(S.objects).filter(fo => fo.room === S.room && fo.kind === 'item' && ITEMS[fo.ref].seats && !Object.values(S.objects).some(x => x.st && x.st.seat === fo.id));
+    if (seats.length) { const fo = pick(seats); const d = ITEMS[fo.ref]; const sp = d.seats[0]; const tx = fo.x - d.w / 2 + sp[0]; walkTo(a, tx, Math.max(floorMin(S.room) + 40, fo.y + 10), () => { if (a.room === S.room && !(a.st && a.st.pose)) sitAt(a, fo, d, tx); }); }
+    else wander(a);
+  }
+  else if (r < 0.9) {
+    const others = actors.filter(x => x.kind === 'char' && x.id !== a.id);
+    if (others.length) { const b = pick(others); bubble(a, pick(['Tu joues avec moi ?', 'On danse ?', 'J’ai faim !', 'Trop bien ici !', 'On fait la fête ?'])); setTimeout(() => { if (b.room === S.room) { bubble(b, pick(['Oui !', 'D’accord !', 'Hihi, allez !', 'Trop bien !'])); setMood(b, 'laugh', 1200); } }, 1300); }
+    else wander(a);
+  }
+  else {
+    const toys = Object.values(S.objects).filter(io => io.room === S.room && io.kind === 'item' && holdable(ITEMS[io.ref]) && !ITEMS[io.ref].animal && !(io.st && io.st.heldBy) && Math.abs(io.x - a.x) < 500);
+    if (toys.length && !heldBy(a).length) { const io = pick(toys); walkTo(a, Math.max(140, Math.min(1460, io.x - 60)), Math.max(floorMin(S.room) + 40, io.y), () => { if (io.room === S.room && !(io.st && io.st.heldBy)) hold(a, io); }); }
+    else if (heldBy(a).length && Math.random() < 0.5) { const io = heldBy(a)[0]; io.st.heldBy = null; io.x = a.x + 90; io.y = a.y + 20; rerenderObj(io.id); save(); }
+    else wander(a);
+  }
+}
+setInterval(lifeTick, 2100);
+
 /* ---------- effets ---------- */
 function bubble(o, text) {
   const sz = SIZE[o.id] || { w: 100, h: 100 };
@@ -1853,6 +2023,7 @@ function confetti(n = 40) {
 
 /* ---------- fenêtres ---------- */
 function modal(html, cls = '') {
+  lastTouch = Date.now();
   const root = $('#modal-root');
   const m = document.createElement('div'); m.className = 'overlay';
   m.innerHTML = `<div class="panel ${cls}">${html}</div>`;
@@ -1867,7 +2038,14 @@ const coinsChip = () => `<div class="coins-chip">${COIN}<b>${S.coins}</b></div>`
 /* --- missions (côté enfant) --- */
 function rewardChip(t) { return t.type === 'chest' ? `<span class="rw chest">🎁 Coffre</span>` : t.type === 'noel' ? `<span class="rw noel">🎄 Pack Noël</span>` : `<span class="rw">${COIN}${t.n}</span>`; }
 function openMissions() {
-  const m = modal(HEAD('📋 Mes missions', coinsChip()) + `<p class="hint">Fais une mission pour de vrai, puis appuie sur « J’ai fini ! ». Papa ou Maman vérifie et te donne ta récompense.</p><div class="tgrid"></div>`, 'missions');
+  const xp = S.xp || 0, lv = levelOf(xp), next = LEVELS[lv + 1];
+  const pct = next ? Math.round((xp - LEVELS[lv][0]) / (next[0] - LEVELS[lv][0]) * 100) : 100;
+  const days = weekDays(), today = todayStr(), names = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], stickers = ['⭐', '🌈', '🦄', '🐶', '🐱', '🍭', '🌸'];
+  const sk = streakNow(); const toNext = 5 - (sk % 5);
+  const board = `<div class="progress"><div class="lvlcard"><div class="lvl">${lv + 1}</div><div class="lvltx"><b>${LEVELS[lv][1]}</b><span class="lbar"><i style="width:${pct}%"></i></span><small>${next ? `Encore ${next[0] - xp} mission${next[0] - xp > 1 ? 's' : ''} pour le niveau ${lv + 2}` : 'Niveau maximum !'}</small></div><button class="btn sm ghost" data-badges>🏅 Mes badges ${Object.keys(S.badges || {}).length}/${BADGES.length}</button></div>
+    <div class="weekcard"><div class="wdays">${days.map((d, i) => { const k = dayKey(d); return `<div class="wd ${k === today ? 'today' : ''} ${S.days && S.days[k] ? 'done' : ''}"><span>${names[i]}</span><i>${S.days && S.days[k] ? stickers[i] : ''}</i></div>`; }).join('')}</div><div class="streak">🔥 Série : <b>${sk} jour${sk > 1 ? 's' : ''}</b> · coffre bonus dans ${toNext} jour${toNext > 1 ? 's' : ''}</div></div></div>`;
+  const m = modal(HEAD('📋 Mes missions', coinsChip()) + board + `<p class="hint">Fais une mission pour de vrai, puis appuie sur « J’ai fini ! ». Papa ou Maman vérifie et te donne ta récompense.</p><div class="tgrid"></div>`, 'missions');
+  m.addEventListener('click', (e) => { if (e.target.closest('[data-badges]')) { AU.sfx('click'); openBadges(); } });
   const draw = () => {
     $('.tgrid', m).innerHTML = S.tasks.map(t => { const p = S.pending[t.id]; return `<div class="tcard ${p ? 'pend' : ''}"><div class="ti">${t.icon}</div><div class="tl">${esc(t.label)}</div>${rewardChip(t)}<button class="tbtn" data-t="${t.id}">${p ? '⏳ En attente' : 'J’ai fini !'}</button></div>`; }).join('') || '<p class="hint">Aucune mission pour l’instant.</p>';
   };
@@ -1881,6 +2059,9 @@ function openMissions() {
   });
 }
 
+function openBadges() {
+  modal(HEAD('🏅 Mes badges') + `<div class="grid badges">${BADGES.map(b => { const ok = S.badges && S.badges[b.id]; return `<div class="icard ${ok ? '' : 'mystery'}"><div class="badgeic">${b.icon}</div><div class="nm">${ok ? b.name : '???'}</div><small class="how">${b.how}</small></div>`; }).join('')}</div>`, 'badgespanel');
+}
 /* --- boutique --- */
 function shopItems(cat) { if (cat === 'nouveau') return weekItems(); return (cat === 'noel' ? Object.values(ITEMS).filter(d => d.noel && !d.gift) : shopPool().filter(d => d.cat === cat)).sort((a, b) => a.price - b.price); }
 function openShop(cat) {
@@ -2045,10 +2226,13 @@ function runQueue() {
   else if (item.type === 'xmas') html = `<div class="center"><div class="bigic">${chestSVG(false)}</div><h2>Joyeux Noël !</h2><p>Le Père Noël est passé par Englota Ville et t’a laissé un coffre 🎅</p><div class="row"><button class="btn big" data-chest>Ouvrir mon coffre</button><button class="btn ghost" data-close>Plus tard</button></div></div>`;
   else if (item.type === 'daily') html = `<div class="center"><div class="bigemoji">🌞</div><h2>Coucou, contente de te revoir !</h2><p>Voici ton bonus du jour :</p><p class="price gain">+${item.n} ${COIN}</p><button class="btn big" data-close>Merci !</button></div>`;
   else if (item.type === 'week') { const its = weekItems(); if (!its.length) { setTimeout(runQueue, 50); return; } html = `<div class="center"><h2>${weekNow() <= MAX_WEEK ? '✨ Nouveautés de la semaine !' : '🏷️ Promos de la semaine !'}</h2><div class="weekrow">${its.map(d => `<div class="wk">${itemArt(d.id, d.st || {})}<span>${d.name}</span></div>`).join('')}</div><div class="row"><button class="btn big" data-shopnew>Voir la boutique</button><button class="btn ghost" data-close>Plus tard</button></div></div>`; }
+  else if (item.type === 'level') html = `<div class="center"><div class="lvlbig">${item.lvl + 1}</div><h2>Niveau ${item.lvl + 1} !</h2><p>Tu es maintenant <b>${LEVELS[item.lvl][1]}</b> 🎉</p><button class="btn big" data-close>Youpi !</button></div>`;
+  else if (item.type === 'badge') { const b = BADGES.find(x => x.id === item.id); html = `<div class="center"><div class="badgebig">${b.icon}</div><h2>Nouveau badge !</h2><p><b>${b.name}</b></p><p class="hint">${b.how}</p><button class="btn big" data-close>Trop bien !</button></div>`; }
+  else if (item.type === 'streak') html = `<div class="center"><div class="bigemoji">🔥</div><h2>${item.n} jours d’affilée !</h2><p>Une mission chaque jour : bravo ! Voici un coffre bonus 🎁</p><div class="row"><button class="btn big" data-chest>Ouvrir le coffre</button><button class="btn ghost" data-close>Plus tard</button></div></div>`;
   else if (item.type === 'notyet') html = `<div class="center"><div class="bigemoji">💪</div><h2>Pas encore fini…</h2><p>${esc(item.label)} : encore un petit effort, tu peux le faire !</p><button class="btn big" data-close>D’accord</button></div>`;
   else if (item.type === 'minus') { toast(`−${item.n} pièces`); renderTop(); setTimeout(runQueue, 900); return; }
   const m = modal(html, 'small celebrate');
-  if (['coins', 'chest', 'lieu', 'noel', 'xmas', 'daily', 'week'].includes(item.type)) { AU.sfx(item.type === 'coins' ? 'cash' : 'tada'); confetti(item.type === 'coins' ? 40 : 70); }
+  if (['coins', 'chest', 'lieu', 'noel', 'xmas', 'daily', 'week', 'level', 'badge', 'streak'].includes(item.type)) { AU.sfx(item.type === 'coins' ? 'cash' : 'tada'); confetti(item.type === 'coins' ? 40 : 70); }
   if (item.type === 'noel') { m._onClose = () => { renderScene(); renderSac(); setTimeout(runQueue, 150); }; }
   m._onClose = () => setTimeout(runQueue, 150);
   m.addEventListener('click', (e) => {
@@ -2106,15 +2290,46 @@ function checkXmas() {
   const d = new Date();
   if (S.noel && d.getMonth() === 11 && d.getDate() === 25 && S.xmasYear !== d.getFullYear()) { S.xmasYear = d.getFullYear(); S.chests++; S.queue.push({ type: 'xmas' }); save(); renderTop(); }
 }
+const LEVELS = [[0, 'Petite aide'], [3, 'Aide futée'], [7, 'Super aide'], [12, 'Méga aide'], [18, 'Aide en or'], [25, 'Championne de la maison'], [35, 'Héroïne de la maison'], [50, 'Reine des missions'], [70, 'Super héroïne'], [100, 'Légende d’Englota']];
+function levelOf(xp) { let i = 0; LEVELS.forEach(([t], k) => { if (xp >= t) i = k; }); return i; }
+const cnt = (st, ids) => ids.reduce((a, id) => a + ((st.taskCounts || {})[id] || 0), 0);
+const BADGES = [
+  { id: 'b-first', icon: '🌟', name: 'Première mission', how: 'Fais ta première mission', test: st => st.xp >= 1 },
+  { id: 'b-table', icon: '🍽️', name: 'As de la table', how: '5 fois mettre ou débarrasser la table', test: st => cnt(st, ['t1', 't2']) >= 5 },
+  { id: 'b-chambre', icon: '🧸', name: 'Reine du rangement', how: '5 fois ranger sa chambre ou faire son lit', test: st => cnt(st, ['t3', 't4', 't11']) >= 5 },
+  { id: 'b-dents', icon: '🪥', name: 'Sourire brillant', how: '5 fois se brosser les dents', test: st => cnt(st, ['t5']) >= 5 },
+  { id: 'b-ecole', icon: '📚', name: 'Tête bien faite', how: '5 fois les devoirs ou le cartable', test: st => cnt(st, ['t8', 't9']) >= 5 },
+  { id: 'b-cheffe', icon: '👩‍🍳', name: 'Petite cheffe', how: '3 fois aider à la cuisine', test: st => cnt(st, ['t10']) >= 3 },
+  { id: 'b-grande', icon: '🎁', name: 'Grande aide', how: '3 grosses missions à coffre', test: st => cnt(st, ['t11', 't12']) >= 3 },
+  { id: 'b-autonome', icon: '👕', name: 'Toute seule', how: '5 fois s’habiller ou le linge au panier', test: st => cnt(st, ['t6', 't7']) >= 5 },
+  { id: 'b-serie5', icon: '🔥', name: '5 jours d’affilée', how: 'Une mission par jour pendant 5 jours', test: st => (st.bestStreak || 0) >= 5 },
+  { id: 'b-serie10', icon: '🏆', name: '10 jours d’affilée', how: 'Une mission par jour pendant 10 jours', test: st => (st.bestStreak || 0) >= 10 },
+  { id: 'b-25', icon: '💪', name: '25 missions', how: 'Fais 25 missions', test: st => st.xp >= 25 },
+  { id: 'b-50', icon: '👑', name: '50 missions', how: 'Fais 50 missions', test: st => st.xp >= 50 },
+  { id: 'b-100', icon: '🦸', name: '100 missions', how: 'Fais 100 missions', test: st => st.xp >= 100 },
+];
+function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function streakNow() { let n = 0; const d = new Date(); if (!S.days[dayKey(d)]) d.setDate(d.getDate() - 1); while (S.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+function weekDays() { const d = new Date(); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return [...Array(7).keys()].map(i => { const x = new Date(d); x.setDate(d.getDate() + i); return x; }); }
+function progressAfterTask(t) {
+  const before = levelOf(S.xp || 0);
+  S.xp = (S.xp || 0) + 1; S.taskCounts = S.taskCounts || {}; S.taskCounts[t.id] = (S.taskCounts[t.id] || 0) + 1;
+  const tk = todayStr(); S.days = S.days || {}; const firstToday = !S.days[tk]; S.days[tk] = 1;
+  const st = streakNow(); S.bestStreak = Math.max(S.bestStreak || 0, st);
+  if (firstToday && st > 0 && st % 5 === 0) { S.chests++; S.queue.push({ type: 'streak', n: st }); }
+  const after = levelOf(S.xp); if (after > before) S.queue.push({ type: 'level', lvl: after });
+  S.badges = S.badges || {}; BADGES.forEach(b => { if (!S.badges[b.id] && b.test(S)) { S.badges[b.id] = Date.now(); S.queue.push({ type: 'badge', id: b.id }); } });
+}
 function validateTask(t) {
   if (t.type === 'noel') {
-    unlockNoel(); S.queue.push({ type: 'noel' }); S.tasks = S.tasks.filter(x => x.id !== t.id);
+    unlockNoel(); S.queue.push({ type: 'noel' }); S.tasks = S.tasks.filter(x => x.id !== t.id); progressAfterTask(t);
     S.history.unshift({ id: 'h' + Date.now(), t: Date.now(), label: t.label, icon: t.icon, type: 'noel', n: 0 });
     delete S.pending[t.id]; save(); renderTop(); renderSac(); return;
   }
   if (t.type === 'chest') { S.chests++; S.queue.push({ type: 'chest', label: t.label }); }
   else { S.coins += t.n; S.earned += t.n; S.queue.push({ type: 'coins', n: t.n, label: t.label, icon: t.icon }); }
-  S.history.unshift({ id: 'h' + Date.now() + Math.round(rnd(0, 999)), t: Date.now(), label: t.label, icon: t.icon, type: t.type, n: t.n || 0 });
+  S.history.unshift({ id: 'h' + Date.now() + Math.round(rnd(0, 999)), t: Date.now(), label: t.label, icon: t.icon, type: t.type, n: t.n || 0, tid: t.id });
+  progressAfterTask(t);
   S.history = S.history.slice(0, 60);
   delete S.pending[t.id]; save(); renderTop();
 }
@@ -2151,6 +2366,7 @@ function openParentPanel() {
     } else if (tab === 'reglages') {
       h += `<div class="prow"><span class="pl">Musique</span><button class="toggle ${S.music ? 'on' : ''}" data-set="music"><i></i></button></div>`;
       h += `<div class="prow"><span class="pl">Bruitages</span><button class="toggle ${S.sfx ? 'on' : ''}" data-set="sfx"><i></i></button></div>`;
+      h += `<div class="prow"><span class="pl">Persos très vivants<small>Ils se baladent, dansent et jouent tout seuls</small></span><button class="toggle ${S.lively !== false ? 'on' : ''}" data-set="lively"><i></i></button></div>`;
       h += `<div class="prow"><span class="pl">Bonus de connexion<small>Pièces gagnées à la première ouverture de chaque jour</small></span><select class="sel" data-daily>${[0, 10, 15, 20, 25, 30].map(n => `<option value="${n}" ${(S.dailyAmt === undefined ? 20 : S.dailyAmt) === n ? 'selected' : ''}>${n ? n + ' pièces' : 'Aucun'}</option>`).join('')}</select></div>`;
       h += `<div class="prow"><span class="pl">Pack Noël<small>Se débloque avec la mission « Aider à faire le sapin »</small></span><button class="toggle ${S.noel ? 'on' : ''}" data-noel><i></i></button></div>`;
       if (S.noel) h += `<div class="prow"><span class="pl">Neige sur la ville</span><button class="toggle ${S.snow !== false ? 'on' : ''}" data-set="snow"><i></i></button></div>`;
@@ -2169,7 +2385,7 @@ function openParentPanel() {
       const x = S.history.find(h => h.id === u.dataset.undo); if (!x || x.undone) return;
       if (x.type === 'chest') { if (S.chests <= 0) { toast('Ce coffre a déjà été ouvert'); return; } S.chests--; S.queue = S.queue.filter(q => !(q.type === 'chest' && q.label === x.label)); }
       else { S.coins = Math.max(0, S.coins - x.n); S.earned = Math.max(0, S.earned - x.n); const qi = S.queue.findIndex(q => q.type === 'coins' && q.label === x.label); if (qi >= 0) S.queue.splice(qi, 1); }
-      x.undone = true; save(); renderTop(); draw(); toast('Annulé'); return;
+      x.undone = true; S.xp = Math.max(0, (S.xp || 0) - 1); if (x.tid && S.taskCounts && S.taskCounts[x.tid]) S.taskCounts[x.tid]--; save(); renderTop(); draw(); toast('Annulé'); return;
     }
     const ic = e.target.closest('[data-icon]'); if (ic) { const task = S.tasks.find(x => x.id === ic.dataset.icon); const i = TASK_ICONS.indexOf(task.icon); task.icon = TASK_ICONS[(i + 1) % TASK_ICONS.length]; ic.textContent = task.icon; save(); return; }
     const dt = e.target.closest('[data-deltask]'); if (dt) { S.tasks = S.tasks.filter(x => x.id !== dt.dataset.deltask); delete S.pending[dt.dataset.deltask]; save(); draw(); return; }
