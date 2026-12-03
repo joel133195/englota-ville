@@ -364,6 +364,8 @@ h3 { font-size: 20px; margin: 18px 0 8px; }
 .badgebig { font-size: 96px; line-height: 1.1; margin-top: 8px; }
 
 .obj.hidden-ele .sh { display: none; }
+.obj.upside .art .fw { transform: rotate(180deg); transform-origin: 50% 50%; }
+.obj.upside.flip .art .fw { transform: rotate(180deg) scaleX(-1); transform-origin: 50% 50%; }
 </style>
 </head>
 <body>
@@ -595,6 +597,7 @@ function drawChar(look, wear, g, opts = {}) {
   if (mood === 'sad') o += P(`M ${ex + r * 0.02} ${ey + r * 0.14} q ${r * 0.07} ${r * 0.14} 0 ${r * 0.2} q ${-r * 0.07} ${-r * 0.06} 0 ${-r * 0.2} Z`, '#74C0FC');
   if (mood === 'dizzy') o += star(-r * 0.9, hy - r * 1.1, r * 0.14, '#FFD43B') + star(r * 0.2, hy - r * 1.35, r * 0.12, '#FFD43B') + star(r * 1.0, hy - r * 1.05, r * 0.14, '#FFD43B');
   if (mood === 'angry') o += L(`M ${r * 0.8} ${hy - r * 0.9} l ${r * 0.14} ${r * 0.14} M ${r * 0.94} ${hy - r * 0.9} l ${-r * 0.14} ${r * 0.14}`, '#E8453C', 4);
+  const faceW = W('face'); if (faceW) o += `<g data-slot="face">${faceW.front(g)}</g>`;
   o += hairFront(look.hair, r, hy, hc);
   if (look.hair !== 'bebe') o += L(`M ${-r * 0.62} ${hy - r * 0.62} Q ${-r * 0.3} ${hy - r * 0.92} ${r * 0.1} ${hy - r * 0.86}`, shade(hc, 0.35), 4.5, 'opacity=".55"');
   if (look.extra === 'toque') o += extraWear('toque', g);
@@ -753,6 +756,7 @@ function wearIconSVG(id) {
   const wd = WEARABLES[id]; const g = charGeom('kid'); const { r, hy, tw, torsoTop, legTop, lh } = g;
   let vb; let inner = '';
   if (wd.slot === 'head') vb = `${-r * 1.6} ${hy - r * 1.75} ${r * 3.2} ${r * 1.7}`;
+  else if (wd.slot === 'face') vb = `${-r * 0.7} ${hy + r * 0.1} ${r * 1.4} ${r * 0.5}`;
   else if (wd.slot === 'eyes') vb = `${-r * 0.75} ${hy - r * 0.45} ${r * 1.5} ${r * 0.85}`;
   else if (wd.slot === 'neck') vb = `${-tw * 0.75} ${torsoTop - 12} ${tw * 1.5} ${62}`;
   else vb = `${-tw * 0.95} ${torsoTop - 6} ${tw * 1.9} ${-torsoTop + 8}`;
@@ -843,6 +847,7 @@ Object.assign(ART, {
 
 function boardDrawing(n) {
   const ch = 'stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  if (n === 99) return T(230, 120, 52, '#FFFFFF', 'Le lutin') + T(230, 190, 52, '#FFE066', 'était là ! hihi') + star(400, 70, 18, '#FF8FB8');
   switch (n % 5) {
     case 0: return T(230, 150, 90, '#FFFFFF', 'A B C', 'opacity=".95"');
     case 1: return T(230, 150, 84, '#FFE066', '1 + 1 = 2');
@@ -1030,6 +1035,23 @@ Object.assign(ART, {
   'carotte': () => L('M 20 14 l -10 -12 M 20 14 l 0 -14 M 20 14 l 10 -12', '#40C057', 5) + P('M 6 18 Q 20 10 34 18 L 22 96 Q 20 100 18 96 Z', '#FF922B') + L('M 10 34 h 8 M 24 50 h 7 M 12 64 h 7', '#E8590C', 2.5),
 });
 
+/* ===== lutin farceur et ses bêtises ===== */
+Object.assign(ART, {
+  'lutin': () => L('M 30 82 l -8 22 M 50 82 l 8 22', '#E8453C', 9) + L('M 30 82 l -8 22 M 50 82 l 8 22', '#FFFFFF', 9, 'stroke-dasharray="4 4"') + P('M 14 106 q -12 0 -10 -6 l 14 -2 Z', '#2F9E44') + P('M 66 106 q 12 0 10 -6 l -14 -2 Z', '#2F9E44')
+    + R(22, 56, 36, 32, 14, '#2F9E44') + R(22, 72, 36, 6, 0, '#FFD43B') + R(36, 70, 8, 10, 2, '#E8B04B') + L('M 22 62 l -12 12 M 58 62 l 12 -10', '#2F9E44', 8) + C(9, 75, 5, '#F6C9A6') + C(71, 51, 5, '#F6C9A6')
+    + P('M 12 40 L 0 30 L 16 34 Z', '#F6C9A6') + P('M 68 40 L 80 30 L 64 34 Z', '#F6C9A6') + C(40, 40, 22, '#F6C9A6')
+    + P('M 16 34 Q 40 -16 70 8 Q 56 14 64 32 Z', '#E8453C') + C(72, 8, 6, '#FFD43B') + R(16, 30, 48, 9, 4, '#FFFFFF')
+    + C(32, 42, 3, '#2B2B3A') + C(48, 42, 3, '#2B2B3A') + C(33, 41, 1, '#fff') + C(49, 41, 1, '#fff') + L('M 26 36 l 8 2 M 54 36 l -8 2', '#8C5E3C', 2.5) + C(26, 50, 4, '#FF8FA3', 'opacity=".7"') + C(54, 50, 4, '#FF8FA3', 'opacity=".7"') + P('M 30 51 Q 40 60 52 50 Q 40 55 30 51 Z', '#9C3A3A') + C(40, 47, 3, '#E8A0A0'),
+  'pq': () => L('M 4 10 Q 50 70 100 30 Q 150 -6 200 50 Q 230 80 216 130', '#FFFFFF', 16) + L('M 4 10 Q 50 70 100 30 Q 150 -6 200 50 Q 230 80 216 130', '#E9ECEF', 2, 'stroke-dasharray="2 14"') + R(196, 112, 40, 30, 12, '#F8F9FA') + C(216, 127, 7, '#DEE2E6'),
+  'farine': () => E(80, 34, 76, 22, '#FFFFFF', 'opacity=".9"') + C(20, 20, 12, '#FFFFFF') + C(140, 18, 14, '#FFFFFF') + C(110, 50, 9, '#FFFFFF') + C(46, 52, 7, '#FFFFFF') + E(80, 34, 40, 10, '#F1F3F5'),
+  'empreintes': () => [0, 1, 2, 3, 4, 5].map(i => E(20 + i * 50, 40 + (i % 2 ? -14 : 14), 14, 9, '#FFFFFF', 'opacity=".85"') + E(32 + i * 50, 40 + (i % 2 ? -14 : 14), 5, 4, '#FFFFFF', 'opacity=".85"')).join(''),
+  'chamallow': () => R(4, 10, 42, 34, 14, '#FFC2DE') + E(25, 12, 21, 8, '#FFE3EE'),
+  'piece-choco': () => C(25, 25, 22, '#C9A227') + C(25, 25, 17, '#E2B93B') + star(25, 25, 9, '#C9A227'),
+});
+Object.assign(WEARABLES, {
+  'moustache': { slot: 'face', front: ({ r, hy }) => P(`M 0 ${hy + r * 0.3} Q ${-r * 0.2} ${hy + r * 0.2} ${-r * 0.42} ${hy + r * 0.3} Q ${-r * 0.56} ${hy + r * 0.36} ${-r * 0.5} ${hy + r * 0.22} Q ${-r * 0.56} ${hy + r * 0.44} ${-r * 0.3} ${hy + r * 0.4} Q ${-r * 0.1} ${hy + r * 0.38} 0 ${hy + r * 0.34} Q ${r * 0.1} ${hy + r * 0.38} ${r * 0.3} ${hy + r * 0.4} Q ${r * 0.56} ${hy + r * 0.44} ${r * 0.5} ${hy + r * 0.22} Q ${r * 0.56} ${hy + r * 0.36} ${r * 0.42} ${hy + r * 0.3} Q ${r * 0.2} ${hy + r * 0.2} 0 ${hy + r * 0.3} Z`, '#3B2A20') },
+});
+
 /* ===== fonds des nouveaux lieux ===== */
 function grassBase(ground = '#6BD47E', noSnow) {
   let o = SKY(0, 0, 1600, 900) + NSTARS([[120, 80, 9], [380, 150, 7], [620, 60, 8], [900, 130, 9], [1150, 70, 7], [1420, 160, 8]]) + G(cloud(300, 150, 1.1) + cloud(1050, 110, 0.9), 'class="dayonly"');
@@ -1156,6 +1178,13 @@ const ITEMS = {
   'pull-noel': { name: 'Pull de Noël', cat: 'vetements', noel: true, price: 20, w: 100, h: 130, layer: 2, wear: true },
   'boule-neige': { name: 'Boule à neige', cat: 'miam', noel: true, price: 20, w: 90, h: 110, layer: 2, tap: 'snowglobe' },
   'renne': { name: 'Petit renne', cat: 'animaux', noel: true, price: 50, w: 150, h: 130, layer: 2, animal: 'reindeer' },
+  'lutin': { name: 'Lutin farceur', cat: 'miam', noel: true, price: 40, w: 80, h: 110, layer: 2, tap: 'lutin' },
+  'pq': { name: 'Papier toilette', cat: 'miam', mess: true, w: 240, h: 145, layer: 2 },
+  'farine': { name: 'Farine', cat: 'miam', mess: true, w: 160, h: 66, layer: 0, flat: true },
+  'empreintes': { name: 'Empreintes', cat: 'miam', mess: true, w: 300, h: 80, layer: 0, flat: true },
+  'chamallow': { name: 'Chamallow', cat: 'miam', mess: true, w: 50, h: 46, layer: 2, food: true },
+  'piece-choco': { name: 'Pièce en chocolat', cat: 'miam', mess: true, w: 50, h: 50, layer: 2, food: true },
+  'moustache': { name: 'Moustache', cat: 'vetements', mess: true, w: 90, h: 50, layer: 2, wear: true },
   'traineau': { name: 'Traîneau', cat: 'meubles', noel: true, price: 80, w: 260, h: 160, layer: 1, pose: 'sit', seats: [[110, 100], [170, 100]] },
   /* --- nouveautés de la semaine (sortent 3 par 3, chaque lundi) --- */
   'donut': { name: 'Donut', cat: 'miam', week: 0, price: 5, w: 80, h: 80, layer: 2, food: true },
@@ -1548,7 +1577,8 @@ function makeObjEl(o) {
   el.innerHTML = `<div class="sh"></div><div class="art"><div class="fw">${svg}</div></div>`;
   el.style.width = w + 'px'; el.style.height = h + 'px';
   el.style.zIndex = layer * 100000 + (o.z || 0);
-  if (o.id === ELE && o.st && o.st.hidden && o.st.under && S.objects[o.st.under]) { const fo = S.objects[o.st.under]; el.style.zIndex = ITEMS[fo.ref].layer * 100000 + (fo.z || 0) - 1; el.classList.add('hidden-ele'); }
+  if (o.st && o.st.flipped) el.classList.add('upside');
+  if ((o.id === ELE || o.id === LUTIN) && o.st && o.st.hidden && o.st.under && S.objects[o.st.under]) { const fo = S.objects[o.st.under]; el.style.zIndex = ITEMS[fo.ref].layer * 100000 + (fo.z || 0) - 1; el.classList.add('hidden-ele'); }
   setPos(el, o);
   return el;
 }
@@ -1616,7 +1646,7 @@ function renderTop() {
 /* ---------- semaines, promos, bonus du jour ---------- */
 function weekNow() { return Math.max(0, Math.floor((Date.now() - WEEK0.getTime()) / (7 * 864e5))); }
 function released(d) { return d.week === undefined || d.week <= weekNow(); }
-function shopPool() { return Object.values(ITEMS).filter(d => !d.rare && !d.base && !d.noel && !d.gift && released(d)); }
+function shopPool() { return Object.values(ITEMS).filter(d => !d.rare && !d.base && !d.noel && !d.gift && !d.mess && released(d)); }
 function promoIds() {
   const w = weekNow(); if (w <= MAX_WEEK) return [];
   let seed = w * 9301 + 49297; const rndS = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -1630,6 +1660,7 @@ function todayStr() { const d = new Date(); return d.getFullYear() + '-' + (d.ge
 function checkDaily() {
   if (!S.setup) return;
   const t = todayStr();
+  if (S.objects[LUTIN] && S.elfOn !== false && S.elf && S.elf.day !== t) elfPrank();
   if (S.lastDaily !== t) { S.lastDaily = t; const n = S.dailyAmt === undefined ? 20 : S.dailyAmt; if (n > 0) { S.coins += n; S.queue.unshift({ type: 'daily', n }); } }
   const w = weekNow(); if (S.weekSeen !== w) { S.weekSeen = w; S.queue.push({ type: 'week' }); }
   save(); renderTop();
@@ -1641,7 +1672,7 @@ function renderGoal() {
   b.style.display = ''; b.classList.toggle('ready', ready);
   b.innerHTML = `<span class="gic">${itemArt(d.id, d.st || {})}</span><span class="gtx"><span class="gbar"><i style="width:${pct}%"></i></span><b>${ready ? 'Je peux l’acheter !' : Math.min(S.coins, priceOf(d)) + ' / ' + priceOf(d)}</b></span>`;
 }
-function goRoom(rid) { const from = S.screen === 'room' ? S.room : null; S.screen = 'room'; S.room = rid; maybeLoseElephant(from); save(); renderScene(); renderSac(); eleRemark(); }
+function goRoom(rid) { const from = S.screen === 'room' ? S.room : null; S.screen = 'room'; S.room = rid; maybeLoseElephant(from); save(); renderScene(); renderSac(); eleRemark(); elfRemark(); }
 function goMap() { S.screen = 'map'; maybeLoseElephant(null); save(); renderScene(); }
 
 /* ---------- émotions & objets tenus ---------- */
@@ -1654,6 +1685,7 @@ function setMood(o, mood, ms = 1800) {
   if (mood && ms) moodTimers[o.id] = setTimeout(() => { delete MOODS[o.id]; if (!(drag && drag.id === o.id)) rerenderObj(o.id); }, ms);
   return el;
 }
+function wornObj(ch, itemId) { const a = S.objects['i-' + itemId]; if (a && a.worn === ch.id) return a; return Object.values(S.objects).find(o => o.kind === 'item' && o.worn === ch.id && o.ref === itemId) || a || null; }
 function holdable(d) { return d && !d.wear && !d.food && !d.paint && !d.wall && d.layer === 2 && d.w <= 150 && d.h <= 210 && d.animal !== 'fish'; }
 function heldBy(co) { return Object.values(S.objects).filter(io => io.kind === 'item' && io.st && io.st.heldBy === co.id); }
 function syncHeld(co, transition) {
@@ -1709,9 +1741,95 @@ function foundElephant(e) {
   save();
 }
 
+/* ---------- lutin farceur ---------- */
+const LUTIN = 'i-lutin';
+const ROOM_DE = { chambre: 'la chambre', cuisine: 'la cuisine', salon: 'le salon', jardin: 'le jardin', classe: 'la classe' };
+let messN = 0;
+function addMess(ref, room, x, y, extra = {}) {
+  const id = 'm-' + Date.now().toString(36) + (messN++);
+  S.objects[id] = { id, kind: 'item', ref, room, x, y, z: ++S.zc, st: { mess: true, ...extra } };
+  return id;
+}
+function messCount(room) { return Object.values(S.objects).filter(o => o.room === room && o.st && o.st.mess).length; }
+function cleanMess(o) {
+  const el = objEl(o.id); if (el) { el.classList.add('tosac'); setTimeout(() => el.remove(), 260); }
+  sparkleAt(o.x, o.y - 40, '✨', 4); AU.sfx('whoosh');
+  if (o.worn && S.chars[o.worn]) { const ch = S.chars[o.worn]; for (const k in ch.wear) if (ch.wear[k] === o.ref) ch.wear[k] = null; rerenderObj('c-' + ch.id); }
+  delete S.objects[o.id];
+  if (S.screen === 'room' && messCount(S.room) === 0 && S.elf && S.elf.room === S.room) { toast('Tout est rangé ! Bravo 🧹'); AU.sfx('tada'); }
+  save();
+}
+const PRANKS = ['pq', 'farine', 'moustache', 'chamallows', 'rayures', 'cheveux', 'tete-en-bas', 'empreintes', 'tele', 'cadeau', 'tableau'];
+function elfPrank(first, force) {
+  const e = S.objects[LUTIN]; if (!e) return;
+  // ménage : pas plus de 16 bêtises qui traînent
+  const old = Object.values(S.objects).filter(o => o.st && o.st.mess && !o.worn).sort((a, b) => a.z - b.z);
+  while (old.length > 16) delete S.objects[old.shift().id];
+  if (S.elf && S.elf.revert) elfRevert();
+  let types = PRANKS.filter(t => t !== (S.elf && S.elf.type));
+  if (!S.lieux.ecole) types = types.filter(t => t !== 'tableau');
+  const type = force || pick(types);
+  const mRooms = MAISON_ROOMS().filter(r => ROOMS[r].bg[0] === 'in');
+  let room = type === 'farine' ? 'cuisine' : type === 'tele' ? 'salon' : type === 'tableau' ? 'classe' : type === 'empreintes' ? pick(mRooms) : pick(MAISON_ROOMS());
+  if (type === 'rayures' && ROOMS[room].bg[0] !== 'in') room = pick(mRooms);
+  const fm = floorMin(room); let text = ''; const revert = {};
+  const rx = () => rnd(180, 1420), ry = () => rnd(fm + 60, 880);
+  switch (type) {
+    case 'pq': for (let i = 0; i < 4; i++) addMess('pq', room, rnd(200, 1400), rnd(320, 820)); text = `a déroulé tout le papier toilette dans ${ROOM_DE[room]} !`; break;
+    case 'farine': for (let i = 0; i < 5; i++) addMess('farine', room, rx(), ry()); text = 'a fait une bataille de farine dans la cuisine !'; break;
+    case 'empreintes': for (let i = 0; i < 3; i++) addMess('empreintes', room, rx(), ry()); text = `a marché partout dans ${ROOM_DE[room]} avec ses bottes pleines de neige !`; break;
+    case 'chamallows': for (let i = 0; i < 7; i++) addMess('chamallow', room, rx(), ry()); text = `a fait pleuvoir des chamallows dans ${ROOM_DE[room]} ! (Ils se mangent…)`; break;
+    case 'cadeau': for (let i = 0; i < 5; i++) addMess('piece-choco', room, rx(), ry()); text = `a laissé des pièces en chocolat dans ${ROOM_DE[room]}. Pour une fois, c’est gentil !`; break;
+    case 'moustache': {
+      const vict = ['papa', 'maman', 'frere', 'moi'].filter(c => S.chars[c] && !S.chars[c].wear.face); const c = pick(vict.length ? vict : ['papa']);
+      const co = S.objects['c-' + c]; room = co.room && ROOMS[co.room] && ROOMS[co.room].lieu === 'maison' ? co.room : 'salon';
+      const id = addMess('moustache', null, 0, 0); S.objects[id].worn = c; S.chars[c].wear.face = 'moustache';
+      // la moustache garde l'id attendu par le système de vêtements
+      S.objects['i-moustache-' + c] = { ...S.objects[id], id: 'i-moustache-' + c }; delete S.objects[id];
+      text = `a dessiné une moustache à ${S.chars[c].name} ! (Tire dessus pour l’enlever)`; break;
+    }
+    case 'rayures': revert.paint = { room, was: S.paint[room] || null }; S.paint[room] = 'rayures'; text = `a repeint le mur de ${ROOM_DE[room]} en sucre d’orge !`; break;
+    case 'cheveux': { const c = pick(['papa', 'maman'].filter(x => S.chars[x])); revert.hair = { c, was: S.chars[c].look.hairColor }; S.chars[c].look.hairColor = '#F07BB5'; room = S.objects['c-' + c].room && ROOMS[S.objects['c-' + c].room].lieu === 'maison' ? S.objects['c-' + c].room : room; text = `a teint les cheveux de ${S.chars[c].name} en rose !`; break; }
+    case 'tete-en-bas': { const its = Object.values(S.objects).filter(o => o.room === room && o.kind === 'item' && !o.fixed && !(o.st && o.st.mess) && o.id !== LUTIN && o.id !== ELE && ITEMS[o.ref].layer >= 1); its.sort(() => Math.random() - 0.5).slice(0, 3).forEach(o => { o.st = o.st || {}; o.st.flipped = true; }); text = `a mis des objets la tête en bas dans ${ROOM_DE[room]} ! (Touche-les pour les remettre)`; break; }
+    case 'tele': Object.values(S.objects).filter(o => o.room === 'salon' && ['tele', 'radio', 'lampadaire'].includes(o.ref)).forEach(o => { o.st = o.st || {}; o.st.on = true; }); text = 'a allumé la télé et la radio à fond dans le salon !'; break;
+    case 'tableau': { const tb = Object.values(S.objects).find(o => o.ref === 'tableau-noir'); if (tb) { tb.st.n = 99; } text = 'a écrit « Le lutin était là ! » sur le tableau de la classe !'; break; }
+  }
+  // cachette dans la même pièce : sur un meuble ou derrière
+  const furn = Object.values(S.objects).filter(fo => fo.kind === 'item' && fo.room === room && !ITEMS[fo.ref].wall && !ITEMS[fo.ref].flat && !(fo.st && fo.st.mess) && fo.id !== ELE && ITEMS[fo.ref].h >= 110 && ITEMS[fo.ref].layer <= 1);
+  e.st = e.st || {}; e.st.heldBy = null; e.room = room; e.st.flipped = false;
+  if (furn.length) {
+    const fo = pick(furn); const d = ITEMS[fo.ref];
+    if (Math.random() < 0.5 && d.h >= 140) { e.st.hidden = true; e.st.under = null; e.x = fo.x + rnd(-d.w / 4, d.w / 4); e.y = fo.y - d.h + 14; e.z = ++S.zc; }
+    else { e.st.hidden = true; e.st.under = fo.id; e.x = Math.max(70, Math.min(1530, fo.x + (Math.random() < 0.5 ? -1 : 1) * (d.w / 2 + 2))); e.y = fo.y - 4; }
+  } else { e.st.hidden = true; e.st.under = null; e.x = rnd(200, 1400); e.y = 420; }
+  S.elf = { type, room, text, revert, found: false, day: todayStr() };
+  if (!first) S.queue.push({ type: 'elf' });
+  save();
+}
+function elfRevert() {
+  const rv = S.elf && S.elf.revert; if (!rv) return;
+  if (rv.paint) S.paint[rv.paint.room] = rv.paint.was;
+  if (rv.hair && S.chars[rv.hair.c]) S.chars[rv.hair.c].look.hairColor = rv.hair.was;
+  const tb = Object.values(S.objects).find(o => o.ref === 'tableau-noir'); if (tb && tb.st.n === 99) tb.st.n = 0;
+  S.elf.revert = null;
+}
+function foundElf(e, el) {
+  e.st.hidden = false; e.st.under = null; e.z = ++S.zc;
+  const t = S.elf ? S.elf.text : 'a fait une bêtise !';
+  if (S.elf) { S.elf.found = true; elfRevert(); }
+  renderScene(); const nel = objEl(e.id); anim(nel, 'jump');
+  bubble(e, 'Hihi ! C’était moi !'); AU.sfx('giggle'); setTimeout(() => AU.sfx('tada'), 300); confetti(35);
+  setTimeout(() => toast('🧝 Le lutin ' + t), 900); save();
+}
+function elfRemark() {
+  if (!S.elf || S.elf.found || S.screen !== 'room' || S.elf.room !== S.room) return;
+  const moi = S.objects['c-moi']; if (!moi || moi.room !== S.room) return;
+  setTimeout(() => { if (moi.room === S.room) { setMood(moi, 'surprised', 2200); bubble(moi, pick(['Oh non ! Le lutin a encore fait une bêtise !', 'Je suis choquéééée ! Le lutin est passé par là !', 'Lutin ! Tu es où ?'])); } }, 1500);
+}
+
 /* ---------- le sac ---------- */
 function sacList(tab) {
-  return Object.values(S.objects).filter(o => o.room === null && catOf(o) === tab)
+  return Object.values(S.objects).filter(o => o.room === null && catOf(o) === tab && !(o.st && o.st.mess))
     .sort((a, b) => (a.kind === 'char' ? 0 : 1) - (b.kind === 'char' ? 0 : 1));
 }
 function cardArt(o) {
@@ -1732,6 +1850,7 @@ function renderSac() {
 }
 function flashSacCard(id) { const c = $(`#sac-cards .card[data-id="${id}"]`); if (c) { c.classList.add('new'); c.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' }); } }
 function toSac(o, opts = {}) {
+  if (o.st && o.st.mess) { cleanMess(o); return; }
   if (o.kind === 'item' && o.worn) unwear(o);
   if (o.st && o.st.heldBy) o.st.heldBy = null;
   if (o.kind === 'char') heldBy(o).forEach(io => { io.st.heldBy = null; io.y = Math.max(io.y, floorMin(io.room) + 80); rerenderObj(io.id); });
@@ -1791,9 +1910,9 @@ function onMove(e) {
     if (o.fixed) { drag.dead = true; return; }
     drag.moved = true;
     if (drag.slot && o.kind === 'char') {
-      const ch = S.chars[o.ref]; const itemId = ch.wear[drag.slot];
-      if (itemId && S.objects['i-' + itemId]) {
-        ch.wear[drag.slot] = null; const io = S.objects['i-' + itemId]; io.worn = null;
+      const ch = S.chars[o.ref]; const itemId = ch.wear[drag.slot]; const wio = itemId && wornObj(ch, itemId);
+      if (wio) {
+        ch.wear[drag.slot] = null; const io = wio; io.worn = null;
         const p = toLogical(e.clientX, e.clientY); const h = ITEMS[itemId].h;
         io.room = S.room; io.x = p.x; io.y = p.y + h / 2; io.z = ++S.zc;
         rerenderObj(o.id); const el = rerenderObj(io.id);
@@ -1801,6 +1920,7 @@ function onMove(e) {
         AU.sfx('wear');
       }
     }
+    if (o.id === LUTIN && o.st && o.st.hidden) { o.st.hidden = false; o.st.under = null; if (S.elf) { S.elf.found = true; elfRevert(); } bubble(o, 'Hihi ! C’était moi !'); AU.sfx('giggle'); setTimeout(() => toast('🧝 Le lutin ' + (S.elf ? S.elf.text : '')), 700); }
     if (o.id === ELE && o.st && o.st.hidden) { o.st.hidden = false; o.st.under = null; S.eleFoundAt = Date.now(); confetti(30); AU.sfx('tada'); const moi = S.objects['c-moi']; if (moi && moi.room === S.room) { bubble(moi, 'Doudou éléphant !!!'); } }
     if (o.kind === 'item' && o.st && o.st.heldBy) { const co = S.objects[o.st.heldBy]; o.st.heldBy = null; if (co) setMood(co, 'surprised', 1200); }
     if (o.kind === 'char' && drag.id === o.id) { MOODS[o.id] = 'surprised'; clearTimeout(moodTimers[o.id]); drag.el = rerenderObj(o.id); drag.shake = { last: 0, dir: 0, n: 0, t: Date.now() }; }
@@ -1951,6 +2071,7 @@ function feed(to, fo) {
   const tel = objEl(to.id); if (tel) { tel.classList.remove('jump'); void tel.offsetWidth; tel.classList.add('jump'); }
   AU.sfx('eat');
   fo.st.bites = (fo.st.bites || 0) + 1;
+  if (fo.st.mess && fo.st.bites >= 1) { const el = objEl(fo.id); if (el) el.remove(); delete S.objects[fo.id]; save(); return; }
   if (fo.st.bites >= 3) { fo.st.bites = 0; sparkleAt(fo.x, fo.y - 40, '💨', 1); toSac(fo, { silent: true }); }
   else { fo.z = ++S.zc; rerenderObj(fo.id); }
   save();
@@ -1986,6 +2107,9 @@ function tapObj(o, el) {
   }
   const d = ITEMS[o.ref]; const st = o.st = o.st || {}; const sz = SIZE[o.id];
   if (o.id === ELE && st.hidden) { foundElephant(o); return; }
+  if (st.flipped) { st.flipped = false; anim(rerenderObj(o.id), 'pop'); AU.sfx('boing'); save(); return; }
+  if (st.mess && !d.food) { cleanMess(o); return; }
+  if (o.id === LUTIN && st.hidden) { foundElf(o, el); return; }
   if (d.animal) {
     const snd = { dog: 'bark', cat: 'meow', rabbit: 'squeak', hamster: 'squeak', bird: 'tweet', fish: 'bloop', turtle: 'hug', horse: 'neigh', unicorn: 'sparkle', dragon: 'roar', reindeer: 'sparkle', cow: 'moo', pig: 'oink', hen: 'cluck', sheep: 'baa' }[d.animal];
     AU.sfx(snd); bubble(o, ANIMAL_TALK[d.animal]); anim(el, 'jump'); sparkleAt(o.x, o.y - sz.h * 0.8, d.animal === 'unicorn' ? '✨' : '❤️', 4); return;
@@ -2007,6 +2131,7 @@ function tapObj(o, el) {
     case 'candles': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('candles'); setTimeout(() => AU.sfx('tada'), 350); sparkleAt(o.x, o.y - sz.h, '🎉', 6, 1.5); bubble(o, 'Joyeux anniversaire !'); } else AU.sfx('ding'); break;
     case 'radio': st.on = !st.on; rerenderObj(o.id); if (st.on) AU.sfx('radio'); else AU.sfx('click'); break;
     case 'disco': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('disco'); sparkleAt(o.x, o.y - sz.h * 0.4, '✨', 6, 1.6); } else AU.sfx('click'); break;
+    case 'lutin': anim(el, 'jump'); AU.sfx('giggle'); bubble(o, pick(['Chut ! Je prépare ma prochaine bêtise…', 'Hihi !', 'Demain je me cache encore mieux !', 'Tu ne me trouveras jamais !'])); break;
     case 'elephant': anim(el, 'squish'); AU.sfx('trumpet'); sparkleAt(o.x, o.y - sz.h, '💕', 3); break;
     case 'piano': anim(el, 'squish'); AU.sfx('piano'); sparkleAt(o.x, o.y - sz.h, '🎵', 3); break;
     case 'gifts': st.on = true; rerenderObj(o.id); AU.sfx('tada'); sparkleAt(o.x, o.y - sz.h, '🎁', 3, 1.4); sparkleAt(o.x, o.y - sz.h, '✨', 5, 1.4); timed(2000); break;
@@ -2177,6 +2302,7 @@ function confirmBuy(d, after) {
     if (S.coins < priceOf(d) || S.owned[d.id]) { closeModal(m); return; }
     S.coins -= priceOf(d); S.owned[d.id] = true; const wasGoal = S.goal === d.id; if (wasGoal) S.goal = null;
     const id = 'i-' + d.id; S.objects[id] = { id, kind: 'item', ref: d.id, room: null, x: 800, y: 800, z: 0, st: { ...(d.st || {}) } };
+    if (d.id === 'lutin') { elfPrank(true); S.elf.found = false; save(); renderTop(); AU.sfx('giggle'); confetti(30); closeModal(m); after && after(); setTimeout(() => { const mm = $$('.overlay'); mm.forEach(x => closeModal(x)); renderScene(); renderSac(); modal(`<div class="center"><div class="bigic">${itemArt('lutin')}</div><h2>Oh ! Le lutin a filé !</h2><p>À peine arrivé, il s’est caché quelque part dans la maison… et il a déjà fait une bêtise ! Chaque matin, il change de cachette et en fait une nouvelle. Sauras-tu le trouver ?</p><button class="btn big" data-close>Je le cherche !</button></div>`, 'small celebrate'); }, 300); return; }
     S.sacTab = d.cat; save(); renderTop(); renderSac(); flashSacCard(id);
     AU.sfx('cash'); confetti(30); closeModal(m); after && after();
     toast(wasGoal ? `Objectif atteint ! ${d.name} est dans ton sac 🎉` : `${d.name} est dans ton sac ! 🎒`); if (wasGoal) confetti(60);
@@ -2268,7 +2394,7 @@ function openAtelier() {
     const k = e.target.closest('[data-k]');
     if (k) { ch.look[k.dataset.k] = k.dataset.v; AU.sfx('key'); save(); draw(); rerenderObj('c-' + ch.id); renderSac(); return; }
     const u = e.target.closest('[data-unwear]');
-    if (u) { const id = ch.wear[u.dataset.unwear]; ch.wear[u.dataset.unwear] = null; const io = S.objects['i-' + id]; if (io) { io.worn = null; io.room = null; } AU.sfx('whoosh'); save(); draw(); rerenderObj('c-' + ch.id); S.sacTab = 'vetements'; renderSac(); return; }
+    if (u) { const id = ch.wear[u.dataset.unwear]; ch.wear[u.dataset.unwear] = null; const io = wornObj(ch, id); if (io) { io.worn = null; io.room = null; if (io.st && io.st.mess) delete S.objects[io.id]; } AU.sfx('whoosh'); save(); draw(); rerenderObj('c-' + ch.id); S.sacTab = 'vetements'; renderSac(); return; }
     if (e.target.closest('[data-del]')) {
       const cm = modal(`<div class="center"><div class="bigic">${headSVG(ch.look)}</div><h2>Supprimer ${esc(ch.name)} ?</h2><div class="row"><button class="btn danger" data-ok>Oui, supprimer</button><button class="btn ghost" data-close>Non</button></div></div>`, 'small');
       cm.addEventListener('click', (ev) => {
@@ -2304,6 +2430,7 @@ function runQueue() {
   else if (item.type === 'level') html = `<div class="center"><div class="lvlbig">${item.lvl + 1}</div><h2>Niveau ${item.lvl + 1} !</h2><p>Tu es maintenant <b>${LEVELS[item.lvl][1]}</b> 🎉</p><button class="btn big" data-close>Youpi !</button></div>`;
   else if (item.type === 'badge') { const b = BADGES.find(x => x.id === item.id); html = `<div class="center"><div class="badgebig">${b.icon}</div><h2>Nouveau badge !</h2><p><b>${b.name}</b></p><p class="hint">${b.how}</p><button class="btn big" data-close>Trop bien !</button></div>`; }
   else if (item.type === 'streak') html = `<div class="center"><div class="bigemoji">🔥</div><h2>${item.n} jours d’affilée !</h2><p>Une mission chaque jour : bravo ! Voici un coffre bonus 🎁</p><div class="row"><button class="btn big" data-chest>Ouvrir le coffre</button><button class="btn ghost" data-close>Plus tard</button></div></div>`;
+  else if (item.type === 'elf') html = `<div class="center"><div class="bigic">${itemArt('lutin')}</div><h2>Le lutin a encore frappé !</h2><p>Cette nuit, il s’est caché quelque part dans la maison et il a fait une bêtise. Cherche-le !</p><button class="btn big" data-close>Je le cherche !</button></div>`;
   else if (item.type === 'notyet') html = `<div class="center"><div class="bigemoji">💪</div><h2>Pas encore fini…</h2><p>${esc(item.label)} : encore un petit effort, tu peux le faire !</p><button class="btn big" data-close>D’accord</button></div>`;
   else if (item.type === 'minus') { toast(`−${item.n} pièces`); renderTop(); setTimeout(runQueue, 900); return; }
   const m = modal(html, 'small celebrate');
@@ -2442,6 +2569,7 @@ function openParentPanel() {
       h += `<div class="prow"><span class="pl">Musique</span><button class="toggle ${S.music ? 'on' : ''}" data-set="music"><i></i></button></div>`;
       h += `<div class="prow"><span class="pl">Bruitages</span><button class="toggle ${S.sfx ? 'on' : ''}" data-set="sfx"><i></i></button></div>`;
       h += `<div class="prow"><span class="pl">Persos très vivants<small>Ils se baladent, dansent et jouent tout seuls</small></span><button class="toggle ${S.lively !== false ? 'on' : ''}" data-set="lively"><i></i></button></div>`;
+      if (S.objects[LUTIN]) h += `<div class="prow"><span class="pl">Lutin farceur<small>Chaque matin, il se cache et fait une bêtise</small></span><button class="toggle ${S.elfOn !== false ? 'on' : ''}" data-set="elfOn"><i></i></button></div>`;
       h += `<div class="prow"><span class="pl">Bonus de connexion<small>Pièces gagnées à la première ouverture de chaque jour</small></span><select class="sel" data-daily>${[0, 10, 15, 20, 25, 30].map(n => `<option value="${n}" ${(S.dailyAmt === undefined ? 20 : S.dailyAmt) === n ? 'selected' : ''}>${n ? n + ' pièces' : 'Aucun'}</option>`).join('')}</select></div>`;
       h += `<div class="prow"><span class="pl">Pack Noël<small>Se débloque avec la mission « Aider à faire le sapin »</small></span><button class="toggle ${S.noel ? 'on' : ''}" data-noel><i></i></button></div>`;
       if (S.noel) h += `<div class="prow"><span class="pl">Neige sur la ville</span><button class="toggle ${S.snow !== false ? 'on' : ''}" data-set="snow"><i></i></button></div>`;
