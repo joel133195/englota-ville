@@ -60,12 +60,16 @@ input, textarea, select { font-family: inherit; -webkit-user-select: text; user-
 .dot { width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--bord); padding: 0; transition: transform 80ms; }
 .dot.on { background: var(--corail); transform: scale(1.25); }
 #btn-coins { border: 0; height: 60px; border-radius: var(--arrondi-pilule); padding: 0 var(--espace-2) 0 8px; background: var(--carte); box-shadow: var(--relief); display: flex; align-items: center; gap: var(--espace-1); font-family: var(--font-titre); font-size: 28px; line-height: 28px; font-weight: 800; color: var(--encre); flex: none; transition: transform 80ms, box-shadow 80ms; }
-#btn-coins .coin { width: 40px; height: 40px; }
+#btn-coins .coin { width: 44px; height: 44px; }
+#btn-coins.pop .coin { animation: coinpop 250ms ease-out; }
+#btn-coins.down #coin-n { color: var(--alerte); }
+@keyframes coinpop { 50% { transform: scale(1.2) rotate(-8deg); } }
+#coin-n { display: inline-block; min-width: 1.4em; text-align: left; font-variant-numeric: tabular-nums; }
 .coin { width: 1em; height: 1em; vertical-align: -0.15em; flex: none; }
 
 /* ---- scène ---- */
 #main { flex: 1; position: relative; overflow: hidden; --c1: var(--ciel-clair); --c2: #8fdcb0; --split: 50%; background: linear-gradient(to bottom, var(--c1) var(--split), var(--c2) var(--split)); }
-#main.out { --c1: var(--ciel-clair); --c2: #7fd6a4; }
+#main.out { --c1: #bfe5ff; --c2: #7fd6a4; }
 body.night #main.out { --c1: #22306B; --c2: #3E7A55; }
 #stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
 #stage.fadein { animation: fadein .25s ease-out; }
@@ -99,10 +103,10 @@ body.onmap .arrow, body.onmap #dots { display: none; }
 .obj.lifted .sh { opacity: .5; transform: scale(.75); }
 .obj.target .art { filter: drop-shadow(0 0 10px var(--soleil)) drop-shadow(0 0 22px var(--soleil)); }
 .obj.land .art { animation: land .35s ease-out; }
-.obj.jump .art { animation: jump .55s ease-out; }
+.obj.jump .art { animation: jump .45s ease-out; }
 .obj.wiggle .art, .bld.wiggle { animation: wiggle .45s; }
 .obj.squish .art { animation: squish .35s; }
-.obj.bounce .art { animation: bounce .9s ease-out; }
+.obj.bounce .art { animation: bounce .48s ease-out; }
 .obj.shake .art { animation: shake .12s 10; }
 .obj.pop .art { animation: popin .45s cubic-bezier(.2, 1.6, .5, 1); }
 .obj.tosac { transition: transform .25s ease-in, opacity .25s; transform: translateY(160px) scale(.3); opacity: 0; }
@@ -110,7 +114,7 @@ body.onmap .arrow, body.onmap #dots { display: none; }
 @keyframes jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-46px) scale(.97, 1.04); } 75% { transform: translateY(0) scale(1.07, .93); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 @keyframes squish { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.08, .9); } }
-@keyframes bounce { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-150px) rotate(90deg); } 50% { transform: translateY(0) scale(1.12, .88) rotate(180deg); } 72% { transform: translateY(-50px) rotate(270deg); } 90% { transform: translateY(0) rotate(360deg); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-120px) rotate(120deg); } 60% { transform: translateY(0) scale(1.12, .88) rotate(240deg); } 80% { transform: translateY(-30px) rotate(320deg); } 95% { transform: translateY(0) rotate(360deg); } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-7px); } }
 @keyframes popin { 0% { transform: scale(.2); } 100% { transform: scale(1); } }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
@@ -146,8 +150,9 @@ body.onmap .arrow, body.onmap #dots { display: none; }
 .bubble { position: absolute; transform: translate(-50%, -100%); background: var(--carte); border-radius: var(--arrondi-grand); padding: 12px 26px; font-family: var(--font-titre); font-size: 38px; line-height: 44px; font-weight: 800; color: var(--encre); white-space: nowrap; box-shadow: var(--flotte); animation: bub .3s cubic-bezier(.2, 1.6, .5, 1); z-index: 5; }
 .bubble::after { content: ''; position: absolute; left: 50%; bottom: -17px; margin-left: -15px; border: 15px solid transparent; border-top-color: var(--carte); border-bottom: 0; }
 @keyframes bub { from { transform: translate(-50%, -100%) scale(.3); } to { transform: translate(-50%, -100%) scale(1); } }
-.pt { position: absolute; font-size: 46px; animation: floatup 1.5s ease-out forwards; opacity: 0; }
-@keyframes floatup { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 15% { opacity: 1; transform: translate(-50%, -24px) scale(1); } 100% { transform: translate(calc(-50% + var(--dx)), -200px) scale(1.15); opacity: 0; } }
+.pt { position: absolute; font-size: 46px; width: 46px; height: 46px; animation: floatup .48s ease-out forwards; opacity: 0; }
+.pt svg { width: 100%; height: 100%; display: block; }
+@keyframes floatup { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 20% { opacity: 1; transform: translate(-50%, -30px) scale(1.1); } 70% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), -150px) scale(1); opacity: 0; } }
 #flash { position: fixed; inset: 0; background: var(--fond); opacity: 0; pointer-events: none; z-index: 40; }
 #flash.go { animation: flash .35s; } @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
@@ -161,6 +166,11 @@ body.onmap .arrow, body.onmap #dots { display: none; }
 .maptitle { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); font-family: var(--font-titre); font-size: 84px; line-height: 92px; font-weight: 800; color: var(--encre); background: var(--carte); border-radius: var(--arrondi-pilule); padding: 6px 48px 0; white-space: nowrap; box-shadow: 0 8px 0 var(--corail), var(--flotte); pointer-events: none; }
 .bld { position: absolute; width: 216px; height: 262px; touch-action: manipulation; cursor: pointer; transition: transform 80ms; }
 .bld:active { transform: translateY(6px); } .bld:active .bname { box-shadow: none; }
+#objs.leaving .bld { transition: transform .22s ease-in, opacity .22s; pointer-events: none; }
+#objs.leaving .bld:not(.go) { opacity: 0; transform: scale(.9); }
+#objs.leaving .bld.go { transform: scale(1.35); z-index: 5; }
+#objs.leaving .maptitle { transition: opacity .2s; opacity: 0; }
+.rare-grid .icard:not(.mystery) { background: var(--lavande); }
 .bld svg { width: 216px; height: 216px; display: block; filter: drop-shadow(0 8px 0 rgba(45, 35, 64, .12)); }
 .bname { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background: var(--carte); border-radius: var(--arrondi-pilule); padding: 6px 20px 2px; font-family: var(--font-titre); font-size: 26px; line-height: 30px; font-weight: 700; color: var(--encre); white-space: nowrap; box-shadow: var(--relief); transition: box-shadow 80ms; }
 .bld.locked svg { filter: grayscale(.85) brightness(1.05) sepia(.2); opacity: .65; }
@@ -181,8 +191,8 @@ body.onmap #drawer { display: none; }
 .card svg { width: 86px; height: 78px; pointer-events: none; }
 .card span { font-size: 13px; font-weight: 800; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--encre); pointer-events: none; }
 .card .worn { position: absolute; top: 4px; left: 4px; background: var(--lavande); color: var(--encre); font-size: 11px; border-radius: var(--arrondi-pilule); padding: 1px 6px; }
-.card.new { animation: newcard 1.2s; }
-@keyframes newcard { 0%, 100% { box-shadow: var(--relief); } 30%, 70% { box-shadow: var(--relief), 0 0 0 6px var(--soleil); transform: scale(1.06); } }
+.card.new { animation: newcard .45s ease-out; }
+@keyframes newcard { 0% { transform: scale(.6); } 50% { box-shadow: var(--relief), 0 0 0 6px var(--soleil); transform: scale(1.1); } 100% { box-shadow: var(--relief); transform: scale(1); } }
 .empty { font-size: 20px; line-height: 28px; font-weight: 700; color: var(--encre-douce); padding: 0 10px; }
 
 /* fenêtres */
@@ -252,12 +262,17 @@ h3 { font-family: var(--font-titre); font-size: 24px; line-height: 28px; font-we
 .chest-btn { animation: hop 1.6s ease-in-out infinite; }
 .chest-empty { opacity: .35; filter: grayscale(1); }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px) rotate(-2deg); } }
-.chest-btn.shake { animation: cshake .12s 7; }
-@keyframes cshake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.chest-btn.shake { animation: cshake .14s 3; }
+@keyframes cshake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) translateY(-4px); } 75% { transform: rotate(9deg) translateY(-4px); } }
+.reveal .lid { transform-box: fill-box; transform-origin: 50% 100%; animation: lidpop .25s cubic-bezier(.2, 1.6, .5, 1); }
+@keyframes lidpop { from { transform: translateY(40px) scaleY(.3); } to { transform: none; } }
+.reveal .sb { position: absolute; left: 50%; top: 52%; margin: -20px 0 0 -20px; pointer-events: none; z-index: 3; animation: sb .45s cubic-bezier(.15, .8, .3, 1) forwards; }
+.reveal .sb svg { width: 100%; height: 100%; display: block; }
+@keyframes sb { 0% { transform: translate(0, 0) scale(.2) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 0; } }
 .reveal { position: relative; width: 320px; height: 260px; margin: 0 auto; }
 .reveal > svg { position: absolute; left: 40px; top: 70px; width: 240px; height: 216px; }
-.rays { position: absolute; left: 50%; top: 45%; width: 420px; height: 420px; margin: -210px 0 0 -210px; background: repeating-conic-gradient(rgba(255, 201, 60, .5) 0 12deg, rgba(181, 156, 255, .25) 12deg 24deg); border-radius: 50%; animation: spin 8s linear infinite; -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
-.prize { position: absolute; left: 50%; top: 0; width: 180px; height: 160px; margin-left: -90px; animation: prize .45s cubic-bezier(.2, 1.6, .5, 1); filter: drop-shadow(0 8px 6px rgba(45, 35, 64, .2)); }
+.rays { position: absolute; left: 50%; top: 45%; width: 420px; height: 420px; margin: -210px 0 0 -210px; background: repeating-conic-gradient(rgba(255, 201, 60, .45) 0 12deg, rgba(181, 156, 255, .22) 12deg 24deg); border-radius: 50%; animation: spin 8s linear infinite; -webkit-mask: radial-gradient(circle, #000 69%, transparent 70%); mask: radial-gradient(circle, #000 69%, transparent 70%); }
+.prize { position: absolute; left: 50%; top: 0; width: 180px; height: 160px; margin-left: -90px; z-index: 2; animation: prize .45s cubic-bezier(.2, 1.6, .5, 1); filter: drop-shadow(0 8px 6px rgba(45, 35, 64, .2)); }
 .prize svg { width: 100%; height: 100%; }
 @keyframes prize { from { transform: translateY(80px) scale(.2); } to { transform: translateY(0) scale(1); } }
 .won { margin-top: 26px; }
@@ -397,24 +412,23 @@ h3 { font-family: var(--font-titre); font-size: 24px; line-height: 28px; font-we
 <body>
 <svg width="0" height="0" style="position:absolute;left:-10px" aria-hidden="true"><defs>
   <filter id="f-soft" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/>
-    <feOffset in="b" dx="-6" dy="-7" result="o"/>
+    <feOffset in="SourceAlpha" dx="0" dy="0" result="b"/>
+    <feOffset in="b" dx="-5" dy="-6" result="o"/>
     <feComposite in="SourceAlpha" in2="o" operator="out" result="e"/>
-    <feFlood flood-color="#2A1B5C" flood-opacity=".2"/>
+    <feFlood flood-color="#2d2340" flood-opacity=".14"/>
     <feComposite in2="e" operator="in" result="sh"/>
-    <feOffset in="b" dx="4" dy="5" result="o2"/>
+    <feOffset in="b" dx="3" dy="4" result="o2"/>
     <feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/>
-    <feFlood flood-color="#FFFFFF" flood-opacity=".3"/>
+    <feFlood flood-color="#FFFFFF" flood-opacity=".22"/>
     <feComposite in2="e2" operator="in" result="hl"/>
     <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hl"/></feMerge>
   </filter>
-  <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FBDFF"/><stop offset=".75" stop-color="#BDE7FF"/><stop offset="1" stop-color="#E3F5FF"/></linearGradient>
-  <linearGradient id="g-sky-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1740"/><stop offset="1" stop-color="#3A3F86"/></linearGradient>
-  <linearGradient id="g-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1040" stop-opacity=".2"/><stop offset="1" stop-color="#1B1040" stop-opacity="0"/></linearGradient>
-  <linearGradient id="g-darkup" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1B1040" stop-opacity=".14"/><stop offset="1" stop-color="#1B1040" stop-opacity="0"/></linearGradient>
-  <linearGradient id="g-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
-  <radialGradient id="g-glow"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFF0A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFF0A8" stop-opacity="0"/></radialGradient>
-  <radialGradient id="g-sunbeam" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  <!-- charte : aplats sans dégradé. Ces « dégradés » n'ont qu'une couleur : ils servent juste de nom de peinture. -->
+  <linearGradient id="g-sky"><stop stop-color="#bfe5ff"/></linearGradient>
+  <linearGradient id="g-sky-n"><stop stop-color="#26306b"/></linearGradient>
+  <linearGradient id="g-dark"><stop stop-color="#2d2340" stop-opacity=".08"/></linearGradient>
+  <linearGradient id="g-darkup"><stop stop-color="#2d2340" stop-opacity="0"/></linearGradient>
+  <radialGradient id="g-glow"><stop stop-color="#fff0c7" stop-opacity=".6"/></radialGradient>
 </defs></svg>
 <div id="app">
   <div id="topbar">
@@ -1651,9 +1665,22 @@ function renderMap() {
     h += `<div class="bld ${open ? '' : 'locked'}" data-lieu="${id}" style="left:${l.pos[0]}px;top:${l.pos[1]}px">${svgWrap('0 0 300 300', '<g filter="url(#f-soft)">' + bldArt(id) + '</g>')}<div class="bname">${l.name}</div>${open ? '' : '<div class="lock">🔒</div>'}</div>`;
   });
   objsEl.innerHTML = h;
+  stage.classList.remove('fadein'); void stage.offsetWidth; stage.classList.add('fadein');
+}
+/* compteur de pièces : la pièce rebondit (250 ms) et le chiffre défile jusqu'au nouveau total (< 0,5 s) */
+const COUNTER_MS = 420; let coinShown = null, coinRaf = 0;
+function rollCoins() {
+  const el = $('#coin-n'), btn = $('#btn-coins'); if (!el) return;
+  const to = S.coins; if (coinShown === null || coinShown === to) { coinShown = to; el.textContent = to; return; }
+  if ($('#modal-root .overlay:not(.closing)')) return; /* on attend que la fenêtre se ferme pour que l'enfant voie le compteur bouger */
+  const from = coinShown; coinShown = to; cancelAnimationFrame(coinRaf);
+  if (btn) { btn.classList.remove('pop', 'down'); void btn.offsetWidth; btn.classList.add(to > from ? 'pop' : 'down'); setTimeout(() => btn.classList.remove('pop', 'down'), COUNTER_MS + 80); }
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / COUNTER_MS); const e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) coinRaf = requestAnimationFrame(step); };
+  coinRaf = requestAnimationFrame(step);
 }
 function renderTop() {
-  $('#coin-n').textContent = S.coins;
+  rollCoins();
   const b = $('#chest-badge'); b.textContent = S.chests; b.style.display = S.chests > 0 ? '' : 'none';
   const np = Object.keys(S.pending).length;
   const pb = $('#pend-badge'); pb.textContent = '⏳' + np; pb.style.display = np ? '' : 'none';
@@ -2113,9 +2140,15 @@ function paintRoom(kind, po) {
 
 /* ---------- toucher ---------- */
 function anim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+const MAP_ZOOM_MS = 220;
 function tapLieu(bld) {
   const id = bld.dataset.lieu;
-  if (S.lieux[id]) { AU.sfx('click'); goRoom(LIEUX[id].rooms[0]); }
+  if (S.lieux[id]) {
+    /* transition : le bâtiment touché grossit, les autres s'effacent, puis la pièce apparaît en fondu (< 0,5 s au total) */
+    if (objsEl.classList.contains('leaving')) return;
+    AU.sfx('click'); objsEl.classList.add('leaving'); bld.classList.add('go');
+    setTimeout(() => { objsEl.classList.remove('leaving'); goRoom(LIEUX[id].rooms[0]); }, MAP_ZOOM_MS);
+  }
   else { AU.sfx('wrong'); anim(bld, 'wiggle'); toast('🔒 Ce lieu est fermé. Demande à Papa ou Maman de l’ouvrir !'); }
 }
 function tapObj(o, el) {
@@ -2232,8 +2265,8 @@ function sparkleAt(x, y, ch, n = 5, spread = 1) {
   for (let i = 0; i < n; i++) {
     const p = document.createElement('div'); p.className = 'pt'; p.textContent = ch;
     p.style.left = (x + rnd(-50, 50) * spread) + 'px'; p.style.top = (y + rnd(-20, 20)) + 'px';
-    p.style.setProperty('--dx', rnd(-70, 70) * spread + 'px'); p.style.animationDelay = (i * 0.06) + 's';
-    fxEl.appendChild(p); setTimeout(() => p.remove(), 1700);
+    p.style.setProperty('--dx', rnd(-70, 70) * spread + 'px'); p.style.animationDelay = (i * 0.04) + 's';
+    fxEl.appendChild(p); setTimeout(() => p.remove(), 900);
   }
 }
 let toastT = null;
@@ -2257,7 +2290,7 @@ function modal(html, cls = '') {
   m.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) { AU.sfx('click'); closeModal(m); } });
   return m;
 }
-function closeModal(m) { if (!m) return; m.classList.add('closing'); setTimeout(() => { m.remove(); if (m._onClose) m._onClose(); }, 160); }
+function closeModal(m) { if (!m) return; m.classList.add('closing'); setTimeout(() => { m.remove(); if (m._onClose) m._onClose(); rollCoins(); }, 160); }
 const HEAD = (title, extra = '') => `<div class="mhead"><h2>${title}</h2>${extra}<button class="x" data-close>✖</button></div>`;
 const coinsChip = () => `<div class="coins-chip">${COIN}<b>${S.coins}</b></div>`;
 
@@ -2337,10 +2370,30 @@ function confirmBuy(d, after) {
 
 /* --- coffres --- */
 const RARES = () => Object.values(ITEMS).filter(d => d.rare);
+/* coffre surprise : lavande = rare et magique (charte), bandes soleil, contour encre 4px */
+const CH = { body: '#b59cff', lid: '#9d82f5', band: '#ffc93c', bandEdge: '#a86f00', ink: '#2d2340', card: '#ffffff', inside: '#4a3a6b', glow: '#fff0c7' };
 function chestSVG(open) {
-  return svgWrap('0 0 200 180', open
-    ? C(100, 70, 90, '#FFF3B0', 'opacity=".6"') + R(20, 80, 160, 90, 18, '#C0703A') + R(20, 110, 160, 14, 0, '#F0A800') + R(86, 104, 28, 34, 6, '#FFC83D') + P('M 14 84 L 186 84 L 168 20 L 32 20 Z', '#A75A2A') + P('M 32 26 L 168 26 L 182 80 L 18 80 Z', '#7A3E1C')
-    : R(20, 80, 160, 90, 18, '#C0703A') + R(14, 46, 172, 50, 24, '#D9823F') + R(20, 92, 160, 14, 0, '#F0A800') + R(86, 80, 28, 38, 6, '#FFC83D') + C(100, 96, 5, '#7A3E1C') + R(40, 46, 14, 124, 4, '#F0A800') + R(146, 46, 14, 124, 4, '#F0A800') + star(100, 64, 8, '#FFF3B0'));
+  const ink = `stroke="${CH.ink}" stroke-width="4" stroke-linejoin="round"`;
+  const shadow = `<ellipse cx="100" cy="172" rx="80" ry="7" fill="rgba(45,35,64,.15)"/>`;
+  const body = R(20, 84, 160, 82, 18, CH.body, ink) + R(42, 84, 16, 82, 0, CH.band, `stroke="${CH.bandEdge}" stroke-width="3"`) + R(142, 84, 16, 82, 0, CH.band, `stroke="${CH.bandEdge}" stroke-width="3"`) + R(20, 84, 160, 82, 18, 'none', ink);
+  if (open) return svgWrap('0 0 200 180', C(100, 74, 84, CH.glow) + shadow
+    + `<g class="lid">` + P('M 18 50 L 182 50 L 168 4 Q 166 -2 160 -2 L 40 -2 Q 34 -2 32 4 Z', CH.lid, ink) + R(44, -2, 14, 52, 0, CH.band) + R(142, -2, 14, 52, 0, CH.band) + `</g>`
+    + R(24, 58, 152, 34, 14, CH.inside, ink) + body + R(84, 92, 32, 34, 10, CH.card, ink) + C(100, 106, 4.5, CH.ink));
+  return svgWrap('0 0 200 180', shadow + body
+    + R(14, 46, 172, 52, 24, CH.lid, ink) + R(42, 46, 16, 52, 0, CH.band, `stroke="${CH.bandEdge}" stroke-width="3"`) + R(142, 46, 16, 52, 0, CH.band, `stroke="${CH.bandEdge}" stroke-width="3"`) + R(14, 46, 172, 52, 24, 'none', ink)
+    + R(84, 80, 32, 38, 10, CH.card, ink) + C(100, 96, 4.5, CH.ink) + star(100, 66, 9, CH.band, `stroke="${CH.bandEdge}" stroke-width="2.5" stroke-linejoin="round"`));
+}
+/* étoiles qui jaillissent du coffre : soleil (gagner) et lavande (rare) */
+const BURST = { n: 14, ms: 450, dist: [110, 210], cols: [['#ffc93c', '#a86f00'], ['#b59cff', '#2d2340']] };
+function starBurst(host) {
+  for (let i = 0; i < BURST.n; i++) {
+    const a = (i / BURST.n) * Math.PI * 2 + rnd(-.2, .2), d = rnd(BURST.dist[0], BURST.dist[1]); const [f, s] = BURST.cols[i % 2];
+    const el = document.createElement('i'); el.className = 'sb';
+    el.innerHTML = svgWrap('0 0 40 40', star(20, 20, 16, f, `stroke="${s}" stroke-width="3" stroke-linejoin="round"`));
+    el.style.setProperty('--tx', Math.cos(a) * d + 'px'); el.style.setProperty('--ty', Math.sin(a) * d * .8 - 40 + 'px'); el.style.setProperty('--rot', rnd(-200, 200) + 'deg');
+    el.style.animationDelay = rnd(0, 60) + 'ms'; const sz = rnd(26, 44); el.style.width = el.style.height = sz + 'px';
+    host.appendChild(el); setTimeout(() => el.remove(), BURST.ms + 200);
+  }
 }
 function openChests() {
   const m = modal(HEAD('🎁 Coffres surprise') + `<div class="chest-zone"></div><h3 class="coll"></h3><div class="grid rare-grid"></div>`, 'chests');
@@ -2358,13 +2411,14 @@ function openChests() {
   let busy = false;
   m.addEventListener('click', (e) => {
     const b = e.target.closest('.chest-btn'); if (!b || busy || S.chests <= 0) return;
-    busy = true; b.classList.add('shake'); AU.sfx('toggle'); setTimeout(() => AU.sfx('toggle'), 300); setTimeout(() => AU.sfx('toggle'), 600);
+    /* charte : il tremble 3 fois, s'ouvre, puis des étoiles soleil et lavande jaillissent */
+    busy = true; b.classList.add('shake'); [0, 140, 280].forEach(t => setTimeout(() => AU.sfx('toggle'), t));
     setTimeout(() => {
       const res = openOneChest();
       const z = $('.chest-zone', m);
       z.innerHTML = `<div class="reveal"><div class="rays"></div>${chestSVG(true)}<div class="prize">${res.item ? itemArt(res.item.id, res.item.st || {}) : ''}</div></div><h2 class="won">${res.item ? res.item.name + ' !' : 'Super bonus !'}</h2><p class="hint">${res.item ? 'Un trésor rare, rangé dans ton sac 🎒' : ''} + ${COIN}<b>${res.coins}</b></p><div class="row">${S.chests > 0 ? `<button class="btn big" data-again>Ouvrir le suivant (${S.chests})</button>` : ''}<button class="btn ghost" data-close>Super !</button></div>`;
-      AU.sfx('chest'); confetti(50); drawColl(); busy = false;
-    }, 900);
+      starBurst($('.reveal', m)); AU.sfx('chest'); drawColl(); busy = false;
+    }, 440);
   });
   m.addEventListener('click', (e) => { if (e.target.closest('[data-again]')) { AU.sfx('click'); drawZone(); } });
 }
