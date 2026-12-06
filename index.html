@@ -272,8 +272,8 @@ h3 { font-family: var(--font-titre); font-size: 24px; line-height: 28px; font-we
 @keyframes cshake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) translateY(-4px); } 75% { transform: rotate(9deg) translateY(-4px); } }
 .reveal .lid { transform-box: fill-box; transform-origin: 50% 100%; animation: lidpop .25s cubic-bezier(.2, 1.6, .5, 1); }
 @keyframes lidpop { from { transform: translateY(40px) scaleY(.3); } to { transform: none; } }
-.reveal .sb { position: absolute; left: 50%; top: 52%; margin: -20px 0 0 -20px; pointer-events: none; z-index: 3; animation: sb .45s cubic-bezier(.15, .8, .3, 1) forwards; }
-.reveal .sb svg { width: 100%; height: 100%; display: block; }
+.sb { position: absolute; left: 50%; top: 52%; margin: -20px 0 0 -20px; pointer-events: none; z-index: 3; animation: sb .45s cubic-bezier(.15, .8, .3, 1) forwards; }
+.sb svg { width: 100%; height: 100%; display: block; }
 @keyframes sb { 0% { transform: translate(0, 0) scale(.2) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 0; } }
 .reveal { position: relative; width: 320px; height: 260px; margin: 0 auto; }
 .reveal > svg { position: absolute; left: 40px; top: 70px; width: 240px; height: 216px; }
@@ -411,6 +411,91 @@ h3 { font-family: var(--font-titre); font-size: 24px; line-height: 28px; font-we
 .badgebig { font-size: 96px; line-height: 1.1; margin-top: 8px; }
 
 .obj.hidden-ele .sh { display: none; }
+/* ===== étoiles, activités, lieux par missions, Père Noël ===== */
+#btn-stars { border: 0; height: 60px; border-radius: var(--arrondi-pilule); padding: 0 var(--espace-2) 0 8px; background: var(--carte); box-shadow: var(--relief); display: flex; align-items: center; gap: 6px; font-family: var(--font-titre); font-size: 26px; line-height: 26px; font-weight: 800; color: var(--encre); flex: none; transition: transform 80ms, box-shadow 80ms; }
+#btn-stars .coin { width: 38px; height: 38px; }
+#btn-stars:active { transform: translateY(6px); box-shadow: none; }
+.stars-chip .coin { width: 30px; height: 30px; }
+.icard .pr .coin { width: 24px; height: 24px; }
+/* bouton « jouer » posé dans la pièce */
+.act { position: absolute; transform: translate(-50%, -100%); z-index: 950000; border: 0; display: flex; align-items: center; gap: 14px; padding: 12px 34px 10px 14px; border-radius: var(--arrondi-pilule); background: var(--corail); color: var(--encre); font-family: var(--font-titre); font-size: 34px; line-height: 38px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 0 rgba(45, 35, 64, .22); animation: actbob 1.6s ease-in-out infinite; }
+.act i { width: 60px; height: 60px; border-radius: 50%; background: var(--carte); display: flex; align-items: center; justify-content: center; padding-left: 4px; }
+.act i svg { width: 34px; height: 34px; }
+.act:active { animation: none; transform: translate(-50%, calc(-100% + 8px)); box-shadow: none; }
+@keyframes actbob { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 10px)); } }
+/* fenêtre d'activité */
+.panel.activity { width: min(900px, 96vw); }
+.act-zone { display: flex; flex-direction: column; align-items: center; gap: var(--espace-2); padding-bottom: 6px; }
+.act-step { font-family: var(--font-titre); font-size: 26px; line-height: 30px; font-weight: 700; text-align: center; margin: 0; min-height: 30px; }
+.act-count { font-family: var(--font-titre); font-size: 30px; font-weight: 800; background: var(--carte); border-radius: var(--arrondi-pilule); padding: 6px 20px 2px; box-shadow: inset 0 0 0 3px var(--bord); }
+.act-stage { position: relative; width: min(620px, 86vw); height: 380px; border-radius: var(--arrondi-grand); overflow: hidden; }
+.act-tools { display: flex; gap: var(--espace-2); align-items: center; flex-wrap: wrap; justify-content: center; min-height: 72px; }
+.act-pop { animation: popin .3s cubic-bezier(.2, 1.6, .5, 1); }
+.act-win { position: relative; text-align: center; padding: 10px 0; }
+.act-bigstar { width: 150px; height: 150px; margin: 0 auto; animation: popin .4s cubic-bezier(.2, 1.6, .5, 1); }
+.act-bigstar svg { width: 100%; height: 100%; }
+.act-win .price .coin { width: 44px; height: 44px; }
+/* véto */
+.act-stage.vet { background: var(--ciel-clair); }
+.act-pet { position: absolute; inset: 30px 60px 10px; display: flex; align-items: center; justify-content: center; transition: transform .3s; }
+.act-pet svg { width: 100%; height: 100%; }
+.act-stage.vet.happy .act-pet { animation: popin .4s cubic-bezier(.2, 1.6, .5, 1); }
+.spot { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border: 0; border-radius: 50%; padding: 0; z-index: 2; transition: transform .25s, opacity .25s; }
+.spot.mud { background: #8d5a3b; box-shadow: 22px 10px 0 -12px #8d5a3b, -18px 16px 0 -14px #8d5a3b, 6px -20px 0 -16px #8d5a3b; }
+.spot.gone { transform: scale(0); opacity: 0; }
+.spot.bobo { background: var(--alerte); width: 50px; height: 50px; margin: -25px 0 0 -25px; animation: bobo .9s ease-in-out infinite; }
+@keyframes bobo { 50% { box-shadow: 0 0 0 16px rgba(210, 60, 75, .25); } }
+.spot.pansement { width: 96px; height: 40px; margin: -20px 0 0 -48px; border-radius: 20px; background: #f7d6b5; box-shadow: inset 30px 0 0 #f2c9a5, inset -30px 0 0 #f2c9a5; transform: rotate(-20deg); animation: popin .3s; }
+/* ferme */
+.act-stage.farm { background: #9ee6b8; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14px; gap: 10px; }
+.nest { position: relative; border-radius: 50%; background: radial-gradient(ellipse at 50% 75%, #e2b25a 0 45%, transparent 46%); display: flex; align-items: center; justify-content: center; }
+.egg, .shell { border: 0; background: none; font-size: 64px; line-height: 1; padding: 0; animation: popin .3s cubic-bezier(.2, 1.6, .5, 1); }
+/* plage */
+.act-stage.beach { background: linear-gradient(var(--ciel-clair) 0 42%, #5cbcf5 42% 52%, #f8dc9a 52%); }
+.castle { position: absolute; left: 50%; bottom: 14px; width: 330px; height: 264px; margin-left: -165px; }
+.castle svg { width: 100%; height: 100%; display: block; }
+.shell { position: absolute; font-size: 56px; margin: -28px 0 0 -28px; }
+/* marchande */
+.act-stage.shop { background: var(--soleil-pale); height: 260px; display: flex; align-items: center; justify-content: center; gap: 30px; }
+.client svg { width: 200px; height: 190px; }
+.ask { position: relative; background: var(--carte); border-radius: var(--arrondi-grand); padding: 14px 22px; box-shadow: var(--flotte); display: flex; flex-direction: column; align-items: center; min-width: 200px; }
+.ask span { font-family: var(--font-titre); font-size: 26px; font-weight: 700; }
+.ask svg { width: 140px; height: 110px; }
+.ask::before { content: ''; position: absolute; left: -16px; top: 50%; margin-top: -14px; border: 14px solid transparent; border-right-color: var(--carte); border-left: 0; }
+.act-choices { display: flex; gap: var(--espace-2); }
+.act-choices .icard { width: 170px; }
+.icard.nope { animation: wiggle .3s; }
+/* tableau */
+.board { width: min(640px, 86vw); aspect-ratio: 2 / 1; background: #2f6b4f; border-radius: var(--arrondi-grand); border: 12px solid #a8714a; touch-action: none; display: block; }
+.chalk { width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--carte); box-shadow: 0 0 0 3px var(--bord), var(--relief-petit); padding: 0; }
+.chalk.on { box-shadow: 0 0 0 5px var(--encre); transform: scale(1.12); }
+.btn:disabled { background: var(--bord); color: var(--encre-douce); box-shadow: none; }
+/* canards */
+.act-stage.pond { background: var(--ciel); }
+.lane { position: absolute; left: 0; right: 0; height: 150px; }
+.lane.l1 { top: 30px; } .lane.l2 { top: 200px; }
+.lane.l2 .duck { animation-name: swimx2; }
+.duck { position: absolute; top: 20px; left: 0; width: 130px; height: 104px; border: 0; background: none; padding: 0; animation: swimx linear forwards; }
+.duck svg { width: 100%; height: 100%; display: block; }
+.duck.caught { animation-play-state: paused; transform: scale(1.4); opacity: 0; transition: transform .25s, opacity .25s; }
+@keyframes swimx { from { transform: translateX(-140px); } to { transform: translateX(min(640px, 88vw)); } }
+@keyframes swimx2 { from { transform: translateX(min(640px, 88vw)) scaleX(-1); } to { transform: translateX(-140px) scaleX(-1); } }
+/* calendrier de l'Avent */
+.avent { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; width: min(720px, 90vw); background: #d23c4b; padding: 16px; border-radius: var(--arrondi-grand); }
+.door { position: relative; aspect-ratio: 1; border: 0; border-radius: var(--arrondi-moyen); background: #ffe4dc; color: var(--encre-douce); font-family: var(--font-titre); font-size: 30px; font-weight: 800; padding: 0; }
+.door.ready { background: var(--lavande); color: var(--encre); box-shadow: var(--relief-petit); animation: glowd 1.4s ease-in-out infinite; }
+.door.open { background: var(--soleil); }
+.door.big b { font-size: 40px; }
+.door .gift { font-size: 44px; }
+.door.just { animation: popin .4s cubic-bezier(.2, 1.6, .5, 1); }
+@keyframes glowd { 50% { box-shadow: var(--relief-petit), 0 0 0 5px rgba(255, 255, 255, .7); } }
+.act-zone .pt, .door .pt { z-index: 5; }
+/* carte : lieux à débloquer, décompte de Noël */
+.lockp { display: flex; flex-direction: column; align-items: center; background: var(--carte); border-radius: var(--arrondi-grand); padding: 10px 18px 8px; box-shadow: var(--relief); font-size: 44px; filter: none; line-height: 1; }
+.lockp b { font-family: var(--font-titre); font-size: 26px; line-height: 28px; font-weight: 800; color: var(--encre); white-space: nowrap; margin-top: 4px; }
+.lockp small { font-family: var(--font-texte); font-size: 18px; font-weight: 800; color: var(--encre-douce); }
+.jbadge { position: absolute; right: -10px; top: 10px; background: var(--soleil); color: var(--encre); font-family: var(--font-titre); font-size: 30px; line-height: 34px; font-weight: 800; border-radius: var(--arrondi-pilule); padding: 6px 16px 2px; box-shadow: var(--relief); transform: rotate(8deg); }
+
 .obj.upside .art .fw { transform: rotate(180deg); transform-origin: 50% 50%; }
 .obj.upside.flip .art .fw { transform: rotate(180deg) scaleX(-1); transform-origin: 50% 50%; }
 </style>
@@ -442,6 +527,7 @@ h3 { font-family: var(--font-titre); font-size: 24px; line-height: 28px; font-we
     <div id="where"><span id="where-name">Englota Ville</span><span id="dots"></span></div>
     <button id="goal" style="display:none" aria-label="Mon objectif"></button>
     <button id="btn-coins" aria-label="Mes pièces"></button>
+    <button id="btn-stars" aria-label="Mes étoiles"></button>
     <button id="btn-missions" class="tb" aria-label="Missions">📋<span>Missions</span><i id="pend-badge" style="display:none"></i></button>
     <button id="btn-shop" class="tb" aria-label="Boutique">🛍️<span>Boutique</span><i id="new-badge" class="nb" style="display:none">✨</i></button>
     <button id="btn-chest" class="tb" aria-label="Coffres">🎁<span>Coffres</span><i id="chest-badge" style="display:none"></i></button>
@@ -1659,16 +1745,17 @@ function renderRoom() {
   const rooms = LIEUX[r.lieu].rooms, i = rooms.indexOf(rid);
   $('#arrow-l').classList.toggle('hide', i <= 0);
   $('#arrow-r').classList.toggle('hide', i >= rooms.length - 1);
+  renderActMarker(rid);
   stage.classList.remove('fadein'); void stage.offsetWidth; stage.classList.add('fadein');
 }
-function bldArt(id) { return mapBuilding(id) || mapBuilding2(id); }
+function bldArt(id) { return mapBuilding(id) || mapBuilding2(id) || mapBuilding3(id); }
 function renderMap() {
   bgEl.innerHTML = svgWrap('0 0 1600 900', mapBG(), 'width="1600" height="900" preserveAspectRatio="none"');
   setMainColors('#9BDBFF', '#69DB7C', true);
   let h = `<div class="maptitle">Englota Ville</div>`;
-  Object.entries(LIEUX).forEach(([id, l]) => {
-    const open = S.lieux[id];
-    h += `<div class="bld ${open ? '' : 'locked'}" data-lieu="${id}" style="left:${l.pos[0]}px;top:${l.pos[1]}px">${svgWrap('0 0 300 300', '<g filter="url(#f-soft)">' + bldArt(id) + '</g>')}<div class="bname">${l.name}</div>${open ? '' : '<div class="lock">🔒</div>'}</div>`;
+  Object.entries(LIEUX).filter(([id]) => id !== 'noel' || noelSeason()).forEach(([id, l]) => {
+    const open = S.lieux[id]; const jn = id === 'noel' ? daysToXmas() : -1;
+    h += `<div class="bld ${open ? '' : 'locked'}" data-lieu="${id}" style="left:${l.pos[0]}px;top:${l.pos[1]}px">${svgWrap('0 0 300 300', '<g filter="url(#f-soft)">' + bldArt(id) + '</g>')}<div class="bname">${l.name}</div>${open ? '' : lockBadge(id)}${jn >= 0 ? `<div class="jbadge">${jn > 0 ? 'J-' + jn : 'Noël !'}</div>` : ''}</div>`;
   });
   objsEl.innerHTML = h;
   stage.classList.remove('fadein'); void stage.offsetWidth; stage.classList.add('fadein');
@@ -1688,6 +1775,7 @@ function rollCoins() {
 }
 function renderTop() {
   rollCoins();
+  const sn = $('#star-n'); if (sn) sn.textContent = S.stars || 0;
   const b = $('#chest-badge'); b.textContent = S.chests; b.style.display = S.chests > 0 ? '' : 'none';
   const np = Object.keys(S.pending).length;
   const pb = $('#pend-badge'); pb.textContent = '⏳' + np; pb.style.display = np ? '' : 'none';
@@ -1706,7 +1794,7 @@ function renderTop() {
 /* ---------- semaines, promos, bonus du jour ---------- */
 function weekNow() { return Math.max(0, Math.floor((Date.now() - WEEK0.getTime()) / (7 * 864e5))); }
 function released(d) { return d.week === undefined || d.week <= weekNow(); }
-function shopPool() { return Object.values(ITEMS).filter(d => !d.rare && !d.base && !d.noel && !d.gift && !d.mess && released(d)); }
+function shopPool() { return Object.values(ITEMS).filter(d => !d.rare && !d.base && !d.noel && !d.gift && !d.mess && !d.stars && released(d)); }
 function promoIds() {
   const w = weekNow(); if (w <= MAX_WEEK) return [];
   let seed = w * 9301 + 49297; const rndS = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -1719,6 +1807,7 @@ function weekItems() { const w = weekNow(); return w <= MAX_WEEK ? Object.values
 function todayStr() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function checkDaily() {
   if (!S.setup) return;
+  noelCheck();
   const t = todayStr();
   if (S.objects[LUTIN] && S.elfOn !== false && S.elf && S.elf.day !== t) elfPrank();
   if (S.lastDaily !== t) { S.lastDaily = t; const n = S.dailyAmt === undefined ? 20 : S.dailyAmt; if (n > 0) { S.coins += n; S.queue.unshift({ type: 'daily', n }); } }
@@ -1934,6 +2023,7 @@ function onObjDown(e) {
   AU.unlock();
   const bld = e.target.closest('.bld');
   if (bld) { tapLieu(bld); return; }
+  const act = e.target.closest('.act'); if (act) { e.preventDefault(); lastTouch = Date.now(); openActivity(act.dataset.act); return; }
   const el = e.target.closest('.obj'); if (!el) return;
   e.preventDefault();
   const o = S.objects[el.dataset.id]; if (!o) return;
@@ -2156,7 +2246,7 @@ function tapLieu(bld) {
     AU.sfx('click'); objsEl.classList.add('leaving'); bld.classList.add('go');
     setTimeout(() => { objsEl.classList.remove('leaving'); goRoom(LIEUX[id].rooms[0]); }, MAP_ZOOM_MS);
   }
-  else { AU.sfx('wrong'); anim(bld, 'wiggle'); toast('🔒 Ce lieu est fermé. Demande à Papa ou Maman de l’ouvrir !'); }
+  else { AU.sfx('wrong'); anim(bld, 'wiggle'); toast(lockedLieuMsg(id)); }
 }
 function tapObj(o, el) {
   if (o.kind === 'char') {
@@ -2197,6 +2287,8 @@ function tapObj(o, el) {
     case 'candles': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('candles'); setTimeout(() => AU.sfx('tada'), 350); sparkleAt(o.x, o.y - sz.h, '🎉', 6, 1.5); bubble(o, 'Joyeux anniversaire !'); } else AU.sfx('ding'); break;
     case 'radio': st.on = !st.on; rerenderObj(o.id); if (st.on) AU.sfx('radio'); else AU.sfx('click'); break;
     case 'disco': st.on = !st.on; rerenderObj(o.id); if (st.on) { AU.sfx('disco'); sparkleAt(o.x, o.y - sz.h * 0.4, '✨', 6, 1.6); } else AU.sfx('click'); break;
+    case 'perenoel': anim(el, 'jump'); AU.sfx('sparkle'); bubble(o, santaLine()); sparkleAt(o.x, o.y - sz.h, '❄', 4, 1.3); break;
+    case 'avent': anim(el, 'squish'); openActivity('avent'); break;
     case 'lutin': anim(el, 'jump'); AU.sfx('giggle'); bubble(o, pick(['Chut ! Je prépare ma prochaine bêtise…', 'Hihi !', 'Demain je me cache encore mieux !', 'Tu ne me trouveras jamais !'])); break;
     case 'elephant': anim(el, 'squish'); AU.sfx('trumpet'); sparkleAt(o.x, o.y - sz.h, '💕', 3); break;
     case 'piano': anim(el, 'squish'); AU.sfx('piano'); sparkleAt(o.x, o.y - sz.h, '🎵', 3); break;
@@ -2334,9 +2426,10 @@ function openShop(cat) {
   cat = cat || (S.shopSeenWeek !== weekNow() ? 'nouveau' : S.shopTab || 'meubles');
   S.shopSeenWeek = weekNow(); renderTop();
   const cats = ['meubles', 'vetements', 'animaux', 'miam'];
-  const m = modal(HEAD('🛍️ Boutique', coinsChip()) + `<div class="tabs"><button class="tab newtab" data-cat="nouveau">✨ ${weekNow() <= MAX_WEEK ? 'Nouveautés' : 'Promos'}</button>${cats.map(c => `<button class="tab" data-cat="${c}">${CATS[c].icon} ${CATS[c].label}</button>`).join('')}<button class="tab noeltab" data-cat="noel">🎄 Noël${S.noel ? '' : ' 🔒'}</button></div><div class="grid"></div>`, 'shop');
+  const m = modal(HEAD('🛍️ Boutique', coinsChip() + starsChip()) + `<div class="tabs"><button class="tab newtab" data-cat="nouveau">✨ ${weekNow() <= MAX_WEEK ? 'Nouveautés' : 'Promos'}</button><button class="tab newtab" data-cat="etoiles">⭐ Avec mes étoiles</button>${cats.map(c => `<button class="tab" data-cat="${c}">${CATS[c].icon} ${CATS[c].label}</button>`).join('')}<button class="tab noeltab" data-cat="noel">🎄 Noël${S.noel ? '' : ' 🔒'}</button></div><div class="grid"></div>`, 'shop');
   const draw = (c) => {
     S.shopTab = c; $$('.tab', m).forEach(t => t.classList.toggle('on', t.dataset.cat === c));
+    if (c === 'etoiles') { drawStarShop(m); return; }
     if (c === 'noel' && !S.noel) { $('.grid', m).innerHTML = `<div class="noel-locked"><div class="bigic">${itemArt('sapin', { on: true })}</div><h2>Le rayon Noël est fermé</h2><p>Aide Papa et Maman à faire le sapin pour de vrai 🎄 Ça débloque le pack Noël : la neige, un sapin, un bonhomme de neige et plein d’objets de Noël !</p></div>`; $('.coins-chip b', m).textContent = S.coins; return; }
     const head = c === 'nouveau' ? `<div class="newhead">${weekNow() <= MAX_WEEK ? '✨ Les nouveautés de la semaine ! Reviens lundi prochain pour en découvrir d’autres.' : '🏷️ Les promos de la semaine : −30 % ! Elles changent chaque lundi.'}</div>` : '';
     $('.grid', m).innerHTML = head + shopItems(c).map(d => { const own = S.owned[d.id]; const ok = S.coins >= priceOf(d); return `<button class="icard ${own ? 'owned' : ''} ${!own && !ok ? 'poor' : ''}" data-id="${d.id}">${S.goal === d.id && !own ? '<i class="pin">📌</i>' : ''}<div class="ic">${itemArt(d.id, d.st || {})}</div><div class="nm">${d.name}</div>${weekItems().includes(d) ? `<i class="newb">${promoIds().includes(d.id) ? '−30 %' : 'Nouveau'}</i>` : ''}<div class="pr">${own ? '✔ À toi' : (priceOf(d) !== d.price ? `<s>${d.price}</s>` : '') + COIN + priceOf(d)}</div></button>`; }).join('');
@@ -2347,6 +2440,7 @@ function openShop(cat) {
     const t = e.target.closest('.tab'); if (t) { AU.sfx('click'); draw(t.dataset.cat); return; }
     const c = e.target.closest('.icard'); if (!c) return;
     const d = ITEMS[c.dataset.id];
+    if (d.stars) { buyWithStars(d, () => draw('etoiles')); return; }
     if (S.owned[d.id]) { AU.sfx('click'); toast('Tu l’as déjà ! Il est dans ton sac 🎒 ou dans la ville.'); return; }
     if (S.coins < priceOf(d)) { AU.sfx('wrong'); askMore(d, () => draw(S.shopTab)); return; }
     confirmBuy(d, () => { draw(S.shopTab); });
@@ -2608,6 +2702,7 @@ function progressAfterTask(t) {
   if (firstToday && st > 0 && st % 5 === 0) { S.chests++; S.queue.push({ type: 'streak', n: st }); }
   const after = levelOf(S.xp); if (after > before) S.queue.push({ type: 'level', lvl: after });
   S.badges = S.badges || {}; BADGES.forEach(b => { if (!S.badges[b.id] && b.test(S)) { S.badges[b.id] = Date.now(); S.queue.push({ type: 'badge', id: b.id }); } });
+  checkUnlocks();
 }
 function validateTask(t) {
   if (t.type === 'noel') {
@@ -2642,8 +2737,8 @@ function openParentPanel() {
       h += S.tasks.map(t => `<div class="prow edit" data-tid="${t.id}"><button class="iconbtn" data-icon="${t.id}">${t.icon}</button><input class="inp" data-lab="${t.id}" value="${esc(t.label)}" maxlength="40">${t.type === 'noel' ? '<span class="rw noel">🎄 Pack Noël</span>' : `<select class="sel" data-rew="${t.id}">${opts(t)}</select>`}<button class="btn sm ghost danger" data-deltask="${t.id}">🗑️</button></div>`).join('');
       h += `<div class="row left"><button class="btn" data-addtask>➕ Ajouter une tâche</button><button class="btn ghost" data-resettasks>Remettre la liste de base</button></div>`;
     } else if (tab === 'lieux') {
-      h += `<p class="hint">Ouvre un lieu quand tu veux faire une belle surprise. Il arrive avec ses personnages.</p>`;
-      h += Object.entries(LIEUX).map(([id, l]) => `<div class="prow"><span class="pi bldic">${svgWrap('0 0 300 300', bldArt(id))}</span><span class="pl">${l.name}<small>${l.rooms.map(r => ROOMS[r].name).join(' · ')}</small></span>${id === 'maison' ? '<em>toujours ouverte</em>' : `<button class="toggle ${S.lieux[id] ? 'on' : ''}" data-lieu="${id}"><i></i></button>`}</div>`).join('');
+      h += `<p class="hint">Les lieux s’ouvrent tout seuls avec les missions validées (${S.xp || 0} pour l’instant). Tu peux aussi en ouvrir un plus tôt pour faire une surprise, ou en fermer un.</p>`;
+      h += Object.entries(LIEUX).filter(([id]) => id !== 'noel').map(([id, l]) => `<div class="prow"><span class="pi bldic">${svgWrap('0 0 300 300', bldArt(id))}</span><span class="pl">${l.name}<small>${l.rooms.map(r => ROOMS[r].name).join(' · ')}${LIEU_SEUILS[id] ? ` · s’ouvre à ${LIEU_SEUILS[id]} missions` : ''}</small></span>${id === 'maison' ? '<em>toujours ouverte</em>' : `<button class="toggle ${S.lieux[id] ? 'on' : ''}" data-lieu="${id}"><i></i></button>`}</div>`).join('');
     } else if (tab === 'pieces') {
       h += `<div class="bal">${COIN}<b>${S.coins}</b><span>pièces dans sa cagnotte</span></div>`;
       h += `<h3>Retirer des pièces</h3><div class="row left">${[5, 10, 20, 50].map(n => `<button class="btn ghost" data-minus="${n}">−${n}</button>`).join('')}<input class="inp num" inputmode="numeric" pattern="[0-9]*" placeholder="autre" data-minusinp><button class="btn ghost" data-minusgo>Retirer</button></div><p class="hint">La cagnotte ne descend jamais sous zéro. Elle verra le montant retiré en revenant au jeu.</p>`;
@@ -2682,7 +2777,7 @@ function openParentPanel() {
     if (e.target.closest('[data-addtask]')) { S.tasks.push({ id: 't' + Date.now(), icon: '⭐', label: 'Nouvelle tâche', type: 'coins', n: 10 }); save(); draw(); const ins = $$('[data-lab]', m); const last = ins[ins.length - 1]; last && last.focus(); last && last.select(); return; }
     if (e.target.closest('[data-resettasks]')) { S.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS)).filter(t => !(t.type === 'noel' && S.noel)); S.pending = {}; save(); draw(); toast('Liste de base remise'); return; }
     const lt = e.target.closest('[data-lieu]'); if (lt) {
-      const id = lt.dataset.lieu; S.lieux[id] = !S.lieux[id];
+      const id = lt.dataset.lieu; S.lieux[id] = !S.lieux[id]; S.lieuxLock = S.lieuxLock || {}; if (S.lieux[id]) delete S.lieuxLock[id]; else S.lieuxLock[id] = true;
       if (S.lieux[id]) S.queue.push({ type: 'lieu', id }); else { S.queue = S.queue.filter(q => !(q.type === 'lieu' && q.id === id)); if (S.screen === 'room' && ROOMS[S.room].lieu === id) S.screen = 'map'; }
       save(); draw(); return;
     }
@@ -2731,7 +2826,7 @@ function firstRun() {
 
 /* ---------- démarrage ---------- */
 function init() {
-  S = loadState();
+  S = loadState(); afterLoad();
   stage = $('#stage'); bgEl = $('#bg'); objsEl = $('#objs'); fxEl = $('#fx'); mainEl = $('#main');
   AU.musicOn = S.music;
   stage.addEventListener('pointerdown', onObjDown);
@@ -2768,6 +2863,359 @@ function init() {
   if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => { }); }
 }
 window.addEventListener('DOMContentLoaded', init);
+</script>
+<script>/* ===== Englota Ville — étoiles, activités des lieux, lieux ouverts par les missions, maison du Père Noël =====
+   Principe : jouer rapporte des ÉTOILES (petites choses : autocollants). Les vraies tâches rapportent les PIÈCES
+   (meubles, animaux, coffres) et ouvrent les nouveaux lieux. Les activités ne donnent jamais de pièces. */
+
+/* ---------- réglages ---------- */
+const STARS = { PER_ACTIVITY: 3, AVENT_DAY: 2, AVENT_24: 10 };
+const LIEU_SEUILS = { maison: 0, plage: 0, ferme: 2, veto: 4, commerces: 7, ecole: 10, fete: 14 };   /* missions validées pour ouvrir */
+const ACT_GOAL = { oeufs: 8, canards: 6, clients: 4, chateau: 5, coquillages: 4 };
+const NOEL_FIN = 6;                                                                                       /* la maison du Père Noël reste jusqu'au 6 janvier */
+const CC = { encre: '#2d2340', carte: '#ffffff', fond: '#fff6e9', corail: '#ff7a5c', soleil: '#ffc93c', soleilF: '#a86f00', menthe: '#3ccf9a', lavande: '#b59cff', ciel: '#5cbcf5', cielC: '#d6efff', bord: '#e9dcc6', rouge: '#d23c4b', peau: '#f2c9a5', bois: '#c68a5e', boisF: '#8d5a3b', sable: '#f2c774', sableC: '#f8dc9a' };
+
+/* ---------- lieux : nouvelle disposition de la carte + maison du Père Noël ---------- */
+LIEUX.plage.pos = [130, 540]; LIEUX.ferme.pos = [510, 540]; LIEUX.fete.pos = [890, 540];
+LIEUX.noel = { name: 'La maison du Père Noël', rooms: ['pere-noel'], pos: [1270, 540], ouvert: 'est ouverte' };
+ROOMS['pere-noel'] = { name: 'Chez le Père Noël', lieu: 'noel', bg: ['in', '#FFD3C9', '#C68A5E', 'bois'], props: [['fenetre', 1330, 400, 1], ['cheminee', 290, 655, 1], ['calendrier-avent', 800, 450, 1], ['sapin', 1150, 830], ['pere-noel', 720, 870, 1], ['cadeaux', 960, 880], ['renne-pn', 1430, 870]] };
+
+/* ---------- nouveaux objets ---------- */
+const STICKERS = [['etoile', 'Autocollant étoile', 3], ['coeur', 'Autocollant cœur', 3], ['lune', 'Autocollant lune', 4], ['fleur', 'Autocollant fleur', 4], ['nuage', 'Autocollant nuage', 5], ['arc', 'Autocollant arc-en-ciel', 5], ['papillon', 'Autocollant papillon', 6]];
+Object.assign(ITEMS, {
+  'pere-noel': { name: 'Père Noël', cat: 'meubles', base: true, w: 170, h: 230, layer: 2, tap: 'perenoel' },
+  'cheminee': { name: 'Cheminée', cat: 'meubles', base: true, w: 280, h: 250, layer: 0, tap: 'toggle', st: { on: true } },
+  'calendrier-avent': { name: 'Calendrier de l’Avent', cat: 'meubles', base: true, w: 300, h: 210, layer: 0, wall: true, tap: 'avent' },
+  'renne-pn': { name: 'Renne', cat: 'animaux', base: true, w: 150, h: 130, layer: 2, animal: 'reindeer' },
+});
+STICKERS.forEach(([k, name, n]) => { ITEMS['sticker-' + k] = { name, cat: 'meubles', stars: n, w: 90, h: 90, layer: 0, wall: true }; });
+
+const heartP = (x, y, s, f) => P(`M${x} ${y + s * .9} C${x - s * 1.7} ${y - s * .2} ${x - s * .7} ${y - s * 1.5} ${x} ${y - s * .45} C${x + s * .7} ${y - s * 1.5} ${x + s * 1.7} ${y - s * .2} ${x} ${y + s * .9} Z`, f);
+const STICKER_ART = {
+  etoile: () => star(45, 48, 38, CC.soleil),
+  coeur: () => heartP(45, 46, 30, CC.corail),
+  lune: () => P('M52 8 A38 38 0 1 0 84 56 A28 28 0 1 1 52 8 Z', CC.soleil) + star(24, 26, 7, CC.lavande),
+  fleur: () => [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; return C(45 + Math.cos(a) * 22, 46 + Math.sin(a) * 22, 16, CC.corail); }).join('') + C(45, 46, 13, CC.soleil),
+  nuage: () => C(30, 52, 18, CC.ciel) + C(50, 40, 22, CC.ciel) + C(66, 54, 16, CC.ciel) + R(28, 50, 40, 20, 10, CC.ciel) + C(40, 50, 2.6, CC.encre) + C(58, 50, 2.6, CC.encre) + L('M44 58 Q49 62 54 58', CC.encre, 2.5),
+  arc: () => L('M10 70 A35 35 0 0 1 80 70', CC.corail, 10) + L('M21 70 A24 24 0 0 1 69 70', CC.soleil, 10) + L('M32 70 A13 13 0 0 1 58 70', CC.menthe, 10),
+  papillon: () => E(28, 34, 20, 18, CC.lavande) + E(62, 34, 20, 18, CC.lavande) + E(31, 62, 14, 13, CC.corail) + E(59, 62, 14, 13, CC.corail) + R(41, 24, 8, 50, 4, CC.encre) + L('M43 24 Q38 12 32 10 M47 24 Q52 12 58 10', CC.encre, 2.5),
+};
+/* autocollant : la forme, avec un liseré blanc découpé autour et une petite ombre */
+const stickerArt = (k) => {
+  const sh = STICKER_ART[k]();
+  const edge = (c) => sh.replace(/fill="(?!none)[^"]*"/g, `fill="${c}"`).replace(/stroke="[^"]*"/g, `stroke="${c}"`).replace(/\/>/g, ` stroke="${c}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>`);
+  return G(edge('#2d2340'), 'transform="translate(0 4)" opacity=".15"') + G(edge('#ffffff')) + sh;
+};
+STICKERS.forEach(([k]) => { ART['sticker-' + k] = () => stickerArt(k); });
+Object.entries(ITEMS).forEach(([id, d]) => { d.id = id; });   /* comme pour les autres objets */
+
+ART['renne-pn'] = (s) => ART['renne'](s);
+ART['pere-noel'] = () => {
+  const red = '#d23c4b', redF = '#b02e3c', ink = CC.encre, w = '#ffffff', skin = CC.peau;
+  return R(45, 204, 34, 24, 11, ink) + R(91, 204, 34, 24, 11, ink)
+    + R(52, 168, 28, 44, 12, redF) + R(90, 168, 28, 44, 12, redF)
+    + R(10, 106, 28, 64, 14, red) + R(132, 106, 28, 64, 14, red) + R(8, 150, 32, 12, 6, w) + R(130, 150, 32, 12, 6, w) + C(24, 172, 13, ink) + C(146, 172, 13, ink)
+    + R(28, 98, 114, 96, 42, red) + R(78, 100, 14, 80, 0, w) + R(26, 176, 118, 18, 9, w)
+    + R(28, 140, 114, 14, 0, ink) + R(71, 135, 28, 24, 6, CC.soleil) + R(78, 141, 14, 12, 3, ink)
+    + C(85, 72, 40, skin)
+    + P('M45 70 Q44 132 85 136 Q126 132 125 70 Q112 94 85 92 Q58 94 45 70 Z', '#f4f0fa')
+    + E(71, 90, 16, 8, w) + E(99, 90, 16, 8, w) + C(85, 99, 4.5, '#8d2f3a') + C(85, 81, 7.5, '#f0a08a')
+    + C(60, 80, 7, '#ff9a8a', 'opacity=".6"') + C(110, 80, 7, '#ff9a8a', 'opacity=".6"')
+    + G(E(70, 66, 5, 6.5, ink) + E(100, 66, 5, 6.5, ink) + C(71.6, 64, 1.7, w) + C(101.6, 64, 1.7, w), 'class="eyes"')
+    + R(59, 51, 22, 7, 3.5, w) + R(89, 51, 22, 7, 3.5, w)
+    + P('M46 48 Q84 -8 126 48 Z', red) + P('M106 18 Q142 16 152 54 L138 56 Q132 34 110 32 Z', red) + C(147, 60, 11, w) + R(38, 40, 94, 18, 9, w);
+};
+ART['cheminee'] = (s) => {
+  let bricks = '';
+  for (let row = 0; row < 6; row++) for (let i = 0; i < 6; i++) { const x = 6 + i * 46 + (row % 2 ? 23 : 0); if (x < 270) bricks += R(x, 62 + row * 30, 40, 24, 6, row % 2 ? '#cf7a48' : '#c0703a'); }
+  const fire = s.on ? G(P('M100 248 C96 214 116 206 112 180 C130 196 140 214 138 248 Z', CC.corail) + P('M134 248 C130 220 150 210 148 186 C168 204 176 226 172 248 Z', CC.corail) + P('M118 248 C116 228 130 222 130 206 C142 220 150 232 148 248 Z', CC.soleil), 'class="bob"') : '';
+  return R(0, 50, 280, 200, 16, '#b8653a') + bricks + R(-10, 36, 300, 26, 12, CC.boisF) + P('M62 250 V158 A78 66 0 0 1 218 158 V250 Z', '#3a2c50') + R(84, 228, 112, 16, 8, CC.bois) + R(96, 218, 88, 14, 7, '#a8714a') + fire;
+};
+ART['calendrier-avent'] = () => {
+  const a = aventState(); let o = R(0, 0, 300, 210, 22, '#d23c4b') + R(12, 12, 276, 186, 14, CC.fond);
+  for (let d = 1; d <= 24; d++) {
+    const i = (d - 1) % 6, j = Math.floor((d - 1) / 6), x = 22 + i * 44, y = 22 + j * 44; const op = a.open[d];
+    o += R(x, y, 38, 38, 9, op ? CC.soleil : (aventOpenable(d) ? CC.lavande : '#ffe4dc'));
+    o += op ? star(x + 19, y + 19, 11, CC.carte) : T(x + 19, y + 27, 20, CC.encre, d);
+  }
+  return o;
+};
+
+/* ---------- carte : la maison du Père Noël (chalet) ---------- */
+function mapBuilding3(id) {
+  if (id !== 'noel') return '';
+  return E(150, 292, 150, 16, '#ffffff') + R(198, 46, 34, 70, 6, CC.boisF) + R(192, 40, 46, 16, 8, '#ffffff')
+    + R(40, 128, 220, 164, 14, CC.bois) + [150, 180, 210, 240, 270].map(y => L(`M 44 ${y} H 256`, '#a8714a', 4)).join('')
+    + P('M 16 140 L 150 32 L 284 140 Z', '#d23c4b') + P('M150 32 L 222 90 Q206 100 190 90 Q172 104 150 92 Q128 104 110 90 Q94 100 78 90 Z', '#ffffff')
+    + R(56, 168, 50, 42, 8, CC.soleil) + L('M 81 168 V 210 M 56 189 H 106', CC.boisF, 4) + R(194, 168, 50, 42, 8, CC.soleil) + L('M 219 168 V 210 M 194 189 H 244', CC.boisF, 4)
+    + R(124, 200, 52, 92, 24, '#2f9e6a') + C(150, 230, 15, 'none', 'stroke="#3ccf9a" stroke-width="8"') + C(150, 216, 4, '#d23c4b')
+    + R(236, 246, 40, 36, 7, CC.lavande) + R(252, 246, 8, 36, 0, CC.soleil) + R(236, 258, 40, 8, 0, CC.soleil);
+}
+
+/* ---------- dates : saison de Noël, décompte, calendrier ---------- */
+function noelSeason(d = new Date()) { return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= NOEL_FIN); }
+function seasonYear(d = new Date()) { return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
+function daysToXmas() { const n = new Date(); const t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((new Date(seasonYear(n), 11, 25) - t) / 864e5); }
+function aventState() { if (!S.avent || S.avent.year !== seasonYear()) S.avent = { year: seasonYear(), open: {} }; return S.avent; }
+function aventOpenable(day) { const n = new Date(); if (n.getMonth() === 0) return true; return n.getMonth() === 11 && day <= n.getDate(); }
+function santaLine() {
+  const n = daysToXmas(), today = new Date().getDate();
+  if (n > 1 && new Date().getMonth() === 11 && today <= 24 && !aventState().open[today] && Math.random() < .4) return 'N’oublie pas d’ouvrir la case du jour de mon calendrier !';
+  if (n > 1) return pick([`Ho ho ho ! Plus que ${n} dodos avant Noël !`, `Encore ${n} dodos et je passe chez toi !`, `Plus que ${n} jours avant Noël ! Tu as été bien sage ?`, `Ho ho ho ! Noël, c’est dans ${n} dodos !`]);
+  if (n === 1) return 'Plus qu’un dodo ! Je passe cette nuit, ho ho ho !';
+  if (n === 0) return 'Joyeux Noël ! Ho ho ho !';
+  return pick(['Merci pour ce beau Noël ! Ho ho ho !', 'Je retourne bientôt au pôle Nord. À l’année prochaine !']);
+}
+function noelCheck() {
+  const on = noelSeason();
+  if (S.lieux.noel !== on) {
+    S.lieux.noel = on;
+    if (on && S.setup && S.noelSeen !== seasonYear()) { S.noelSeen = seasonYear(); S.queue.push({ type: 'lieu', id: 'noel' }); }
+    if (!on && S.screen === 'room' && ROOMS[S.room] && ROOMS[S.room].lieu === 'noel') S.screen = 'map';
+  }
+}
+
+/* ---------- lieux ouverts par les missions ---------- */
+function lieuNeed(id) { return Math.max(0, (LIEU_SEUILS[id] || 0) - (S.xp || 0)); }
+function lieuParentLock(id) { return !!(S.lieuxLock && S.lieuxLock[id]); }
+function checkUnlocks() {
+  Object.keys(LIEU_SEUILS).forEach(id => { if (!S.lieux[id] && !lieuParentLock(id) && lieuNeed(id) === 0) { S.lieux[id] = true; S.queue.push({ type: 'lieu', id }); } });
+}
+function lockBadge(id) {
+  const n = lieuNeed(id);
+  if (id === 'noel' || lieuParentLock(id) || !n) return '<div class="lock">🔒</div>';
+  return `<div class="lock lockp">🔒<b>Encore ${n}</b><small>mission${n > 1 ? 's' : ''}</small></div>`;
+}
+function lockedLieuMsg(id) {
+  const n = lieuNeed(id), nm = LIEUX[id].name; const low = nm.charAt(0).toLowerCase() + nm.slice(1);
+  if (lieuParentLock(id) || !n) return '🔒 Ce lieu est fermé. Demande à Papa ou Maman de l’ouvrir !';
+  return `Fais encore ${n} mission${n > 1 ? 's' : ''} pour ouvrir ${low} !`;
+}
+/* appelé juste après le chargement de la partie */
+function afterLoad() {
+  if (S.stars === undefined) S.stars = 0;
+  if (!S.lieuxV2) { S.lieuxV2 = true; S.lieux.plage = true; }    /* la plage est ouverte dès le départ */
+  if (S.lieux.noel === undefined) S.lieux.noel = false;
+  noelCheck(); if (S.setup) checkUnlocks();
+}
+
+/* ---------- étoiles ---------- */
+const STAR_SVG = svgWrap('0 0 48 48', star(24, 25, 20, CC.soleil, `stroke="${CC.soleilF}" stroke-width="3" stroke-linejoin="round"`), 'class="coin"');
+const starsChip = () => `<div class="coins-chip stars-chip">${STAR_SVG}<b>${S.stars || 0}</b></div>`;
+function addStars(n) { S.stars = (S.stars || 0) + n; save(); renderTop(); $$('.stars-chip b').forEach(b => b.textContent = S.stars); }
+function drawStarShop(m) {
+  const items = Object.values(ITEMS).filter(d => d.stars).sort((a, b) => a.stars - b.stars);
+  $('.grid', m).innerHTML = `<div class="newhead">⭐ Gagne des étoiles en jouant dans les lieux, puis colle des autocollants partout !</div>` + items.map(d => {
+    const own = S.owned[d.id], ok = (S.stars || 0) >= d.stars;
+    return `<button class="icard ${own ? 'owned' : ''} ${!own && !ok ? 'poor' : ''}" data-id="${d.id}"><div class="ic">${itemArt(d.id)}</div><div class="nm">${d.name}</div><div class="pr">${own ? '✔ À toi' : STAR_SVG + d.stars}</div></button>`;
+  }).join('');
+}
+function buyWithStars(d, after) {
+  if (S.owned[d.id]) { AU.sfx('click'); toast('Tu l’as déjà ! Il est dans ton sac 🎒 ou dans la ville.'); return; }
+  const miss = d.stars - (S.stars || 0);
+  if (miss > 0) { AU.sfx('wrong'); toast(`Il te manque ${miss} étoile${miss > 1 ? 's' : ''} : joue dans les lieux pour en gagner !`); return; }
+  const m = modal(`<div class="center"><div class="bigic">${itemArt(d.id)}</div><h2>${d.name}</h2><p class="price">${STAR_SVG}<b>${d.stars}</b></p><div class="row"><button class="btn big" data-yes>Oui, avec mes étoiles !</button><button class="btn ghost" data-close>Non</button></div></div>`, 'small');
+  m.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-yes]') || S.owned[d.id] || (S.stars || 0) < d.stars) return;
+    S.stars -= d.stars; S.owned[d.id] = true;
+    const id = 'i-' + d.id; S.objects[id] = { id, kind: 'item', ref: d.id, room: null, x: 800, y: 800, z: 0, st: {} };
+    S.sacTab = d.cat; save(); renderTop(); renderSac(); flashSacCard(id); AU.sfx('cash'); confetti(25); closeModal(m); after && after();
+    toast(`${d.name} est dans ton sac ! 🎒`);
+  });
+}
+
+/* ---------- activités : un bouton « jouer » dans une pièce de chaque lieu ---------- */
+const ACTS = {
+  cabinet: { id: 'veto', label: 'Soigner un animal', x: 760, y: 560 },
+  ferme: { id: 'oeufs', label: 'Ramasser les œufs', x: 980, y: 600 },
+  plage: { id: 'chateau', label: 'Château de sable', x: 900, y: 640 },
+  boulangerie: { id: 'marchande', label: 'Jouer à la marchande', x: 1090, y: 450 },
+  classe: { id: 'dessin', label: 'Dessiner au tableau', x: 800, y: 575 },
+  stands: { id: 'canards', label: 'Pêche aux canards', x: 810, y: 660 },
+  'pere-noel': { id: 'avent', label: 'Calendrier de l’Avent', x: 800, y: 560 },
+};
+function renderActMarker(rid) {
+  const a = ACTS[rid]; if (!a) return;
+  const b = document.createElement('button'); b.className = 'act'; b.dataset.act = a.id; b.style.left = a.x + 'px'; b.style.top = a.y + 'px';
+  b.innerHTML = `<i>${svgWrap('0 0 48 48', P('M17 10 L39 24 L17 38 Z', CC.encre, 'stroke="#2d2340" stroke-width="4" stroke-linejoin="round"'))}</i><span>${a.label}</span>`;
+  objsEl.appendChild(b);
+}
+function openActivity(id) { AU.sfx('click'); ({ veto: actVeto, oeufs: actOeufs, chateau: actChateau, marchande: actMarchande, dessin: actDessin, canards: actCanards, avent: actAvent })[id](); }
+function actModal(title) { return modal(HEAD(title, starsChip()) + `<div class="act-zone"></div>`, 'activity'); }
+function floatPics(host, ch, n, x, y) {
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'pt'; p.textContent = ch;
+    p.style.left = `calc(${x}% + ${rnd(-40, 40)}px)`; p.style.top = `calc(${y}% + ${rnd(-10, 10)}px)`; p.style.setProperty('--dx', rnd(-60, 60) + 'px'); p.style.animationDelay = (i * 0.05) + 's';
+    host.appendChild(p); setTimeout(() => p.remove(), 900);
+  }
+}
+function actWin(m, title, replay) {
+  addStars(STARS.PER_ACTIVITY); AU.sfx('tada');
+  const z = $('.act-zone', m); if (!z) return;
+  z.innerHTML = `<div class="act-win"><div class="act-bigstar">${svgWrap('0 0 48 48', star(24, 25, 20, CC.soleil, `stroke="${CC.soleilF}" stroke-width="2.5" stroke-linejoin="round"`))}</div><h2>${title}</h2><p class="price gain">+${STARS.PER_ACTIVITY} ${STAR_SVG}</p><div class="row"><button class="btn big" data-replay>Rejouer</button><button class="btn ghost" data-close>Terminer</button></div></div>`;
+  starBurst($('.act-win', z));
+  $('[data-replay]', z).addEventListener('click', () => { AU.sfx('click'); replay(); });
+}
+const alive = (m) => m.isConnected && !m.classList.contains('closing');
+
+/* 1. véto : laver, soigner, nourrir */
+function actVeto() {
+  const m = actModal('🐾 Soigner un animal');
+  const play = () => {
+    const [ref, nm, snd] = pick([['chat-veto', 'Minou', 'meow'], ['chien-veto', 'Toutou', 'bark']]);
+    const z = $('.act-zone', m);
+    z.innerHTML = `<p class="act-step"></p><div class="act-stage vet"><div class="act-pet">${itemArt(ref)}</div></div><div class="act-tools"></div>`;
+    const step = $('.act-step', z), stage = $('.act-stage', z), tools = $('.act-tools', z);
+    const spot = (cls, x, y, fn) => { const b = document.createElement('button'); b.className = 'spot ' + cls; b.style.left = x + '%'; b.style.top = y + '%'; b.addEventListener('click', () => fn(b)); stage.appendChild(b); return b; };
+    let left = 5; step.textContent = `${nm} est tout sale ! Touche les taches.`;
+    for (let i = 0; i < 5; i++) spot('mud', rnd(30, 70), rnd(38, 80), (b) => { if (b.classList.contains('gone')) return; AU.sfx('bloop'); b.classList.add('gone'); floatPics(stage, '🫧', 2, parseFloat(b.style.left), parseFloat(b.style.top)); setTimeout(() => b.remove(), 260); if (--left === 0) setTimeout(step2, 300); });
+    function step2() {
+      step.textContent = `Oh, un bobo ! Mets un pansement.`;
+      spot('bobo', 58, 62, (b) => { if (b.classList.contains('pansement')) return; AU.sfx('ding'); b.className = 'spot pansement'; setTimeout(step3, 450); });
+    }
+    function step3() {
+      step.textContent = `${nm} a faim ! Donne des croquettes.`;
+      tools.innerHTML = `<button class="btn big">Donner les croquettes</button>`;
+      $('button', tools).addEventListener('click', (e) => { e.currentTarget.disabled = true; AU.sfx(snd); AU.sfx('eat'); stage.classList.add('happy'); floatPics(stage, '❤', 5, 50, 40); setTimeout(() => alive(m) && actWin(m, `${nm} est guéri !`, play), 750); }, { once: true });
+    }
+  };
+  play();
+}
+
+/* 2. ferme : ramasser les œufs */
+function actOeufs() {
+  const m = actModal('🧺 Ramasser les œufs');
+  const play = () => {
+    const z = $('.act-zone', m); let got = 0; const goal = ACT_GOAL.oeufs;
+    z.innerHTML = `<p class="act-step">Touche les œufs pour les mettre dans le panier !</p><div class="act-count">🥚 <b>0</b> / ${goal}</div><div class="act-stage farm">${Array.from({ length: 9 }, (_, i) => `<div class="nest" data-i="${i}"></div>`).join('')}</div>`;
+    const nests = $$('.nest', z), count = $('.act-count b', z);
+    const spawn = () => {
+      if (!alive(m) || got >= goal) { clearInterval(tm); return; }
+      const free = nests.filter(n => !n.firstChild); if (!free.length || nests.length - free.length >= 3) return;
+      const n = pick(free); const b = document.createElement('button'); b.className = 'egg'; b.textContent = '🥚';
+      b.addEventListener('click', () => { b.remove(); got++; count.textContent = got; AU.sfx('cluck'); floatPics(z.querySelector('.act-stage'), '✨', 2, (+n.dataset.i % 3) * 33 + 16, Math.floor(+n.dataset.i / 3) * 33 + 16); if (got >= goal) { clearInterval(tm); setTimeout(() => alive(m) && actWin(m, 'Panier plein !', play), 450); } }, { once: true });
+      n.appendChild(b);
+    };
+    const tm = setInterval(spawn, 650); spawn();
+  };
+  play();
+}
+
+/* 3. plage : construire un château de sable, puis le décorer */
+function castleSVG(stage, shells) {
+  let o = E(150, 228, 150, 16, CC.sableC);
+  if (stage >= 1) o += R(36, 168, 228, 56, 10, CC.sable);
+  if (stage >= 2) o += R(48, 96, 64, 78, 8, CC.sableC) + [52, 72, 92].map(x => R(x, 84, 16, 16, 4, CC.sableC)).join('');
+  if (stage >= 3) o += R(188, 96, 64, 78, 8, CC.sableC) + [192, 212, 232].map(x => R(x, 84, 16, 16, 4, CC.sableC)).join('');
+  if (stage >= 4) o += R(106, 62, 88, 112, 8, CC.sable) + [110, 136, 162].map(x => R(x, 50, 22, 18, 5, CC.sable)).join('') + P('M130 174 V146 A20 20 0 0 1 170 146 V174 Z', CC.boisF);
+  if (stage >= 5) o += L('M150 50 V8', CC.boisF, 4) + P('M152 8 L184 18 L152 28 Z', CC.corail);
+  const spots = [[72, 196], [228, 196], [80, 130], [220, 130]];
+  for (let i = 0; i < shells; i++) { const [x, y] = spots[i]; o += P(`M${x} ${y + 9} L${x - 12} ${y - 4} Q${x} ${y - 16} ${x + 12} ${y - 4} Z`, i % 2 ? CC.lavande : CC.corail) + L(`M${x} ${y + 9} V${y - 8} M${x} ${y + 9} L${x - 7} ${y - 6} M${x} ${y + 9} L${x + 7} ${y - 6}`, '#ffffff', 2); }
+  return svgWrap('0 0 300 240', o);
+}
+function actChateau() {
+  const m = actModal('🏰 Château de sable');
+  const play = () => {
+    const z = $('.act-zone', m); let stage = 0, shells = 0;
+    z.innerHTML = `<p class="act-step">Verse du sable pour construire ton château !</p><div class="act-stage beach"><div class="castle">${castleSVG(0, 0)}</div></div><div class="act-tools"><button class="btn big seau">Verser du sable</button></div>`;
+    const step = $('.act-step', z), castle = $('.castle', z), st = $('.act-stage', z), tools = $('.act-tools', z);
+    const redraw = () => { castle.innerHTML = castleSVG(stage, shells); castle.classList.remove('act-pop'); void castle.offsetWidth; castle.classList.add('act-pop'); };
+    $('.seau', z).addEventListener('click', () => {
+      if (stage >= ACT_GOAL.chateau) return; stage++; AU.sfx('drop'); redraw();
+      if (stage >= ACT_GOAL.chateau) { tools.innerHTML = ''; step.textContent = 'Super ! Décore-le avec les coquillages.'; AU.sfx('sparkle');
+        for (let i = 0; i < ACT_GOAL.coquillages; i++) { const b = document.createElement('button'); b.className = 'shell'; b.textContent = '🐚'; b.style.left = [8, 86, 14, 80][i] + '%'; b.style.top = [30, 34, 74, 76][i] + '%';
+          b.addEventListener('click', () => { b.remove(); shells++; AU.sfx('ding'); redraw(); if (shells >= ACT_GOAL.coquillages) setTimeout(() => alive(m) && actWin(m, 'Quel beau château !', play), 500); }, { once: true }); st.appendChild(b); } }
+    });
+  };
+  play();
+}
+
+/* 4. commerces : jouer à la marchande */
+function actMarchande() {
+  const m = actModal('🛒 Jouer à la marchande');
+  const foods = ['croissant', 'donut', 'cupcake', 'glace', 'pomme', 'pizza'];
+  const play = () => {
+    const z = $('.act-zone', m); let served = 0;
+    const people = Object.values(S.chars).filter(c => c.look);
+    const next = () => {
+      if (!alive(m)) return;
+      if (served >= ACT_GOAL.clients) { actWin(m, 'Tous les clients sont contents !', play); return; }
+      const who = pick(people), want = pick(foods); const choices = [want, ...foods.filter(f => f !== want).sort(() => Math.random() - .5).slice(0, 2)].sort(() => Math.random() - .5);
+      z.innerHTML = `<p class="act-step">Client ${served + 1} sur ${ACT_GOAL.clients} : donne-lui ce qu’il demande !</p><div class="act-stage shop"><div class="client">${headSVG(who.look)}</div><div class="ask"><span>Je voudrais…</span>${itemArt(want)}</div></div><div class="act-choices">${choices.map(f => `<button class="icard choice" data-f="${f}"><div class="ic">${itemArt(f)}</div><div class="nm">${ITEMS[f].name}</div></button>`).join('')}</div>`;
+      $$('.choice', z).forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.f === want) { served++; AU.sfx('cash'); $('.ask', z).innerHTML = '<span>Merci !</span>'; floatPics($('.act-stage', z), '❤', 3, 30, 30); $$('.choice', z).forEach(x => x.disabled = true); setTimeout(next, 650); }
+        else { AU.sfx('wrong'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); }
+      }));
+    };
+    next();
+  };
+  play();
+}
+
+/* 5. école : dessiner au tableau */
+function actDessin() {
+  const m = actModal('🎨 Dessiner au tableau');
+  const play = () => {
+    const z = $('.act-zone', m); const cols = ['#ffffff', CC.soleil, CC.corail, CC.menthe, CC.ciel, CC.lavande];
+    z.innerHTML = `<p class="act-step">Dessine ce que tu veux avec les craies !</p><canvas class="board" width="1280" height="640"></canvas><div class="act-tools chalks">${cols.map((c, i) => `<button class="chalk ${i ? '' : 'on'}" data-c="${c}" style="background:${c}" aria-label="Craie"></button>`).join('')}<button class="btn ghost sm" data-clear>Effacer</button><button class="btn big" data-done disabled>J’ai fini !</button></div>`;
+    const cv = $('.board', z), ctx = cv.getContext('2d'); let col = cols[0], last = null, ink = 0;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 14;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pos(e); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(last.x, last.y, 7, 0, 7); ctx.fill(); });
+    cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pos(e); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ink += Math.hypot(p.x - last.x, p.y - last.y); last = p; if (ink > 500) $('[data-done]', z).disabled = false; });
+    const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    $$('.chalk', z).forEach(b => b.addEventListener('click', () => { col = b.dataset.c; AU.sfx('click'); $$('.chalk', z).forEach(x => x.classList.toggle('on', x === b)); }));
+    $('[data-clear]', z).addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; $('[data-done]', z).disabled = true; AU.sfx('whoosh'); });
+    $('[data-done]', z).addEventListener('click', () => actWin(m, 'Quel joli dessin !', play));
+  };
+  play();
+}
+
+/* 6. fête foraine : pêche aux canards */
+function duckSVG(c) { return svgWrap('0 0 100 80', E(50, 60, 40, 16, CC.ciel, 'opacity=".5"') + E(46, 50, 34, 22, c) + C(70, 28, 16, c) + P('M84 26 L98 30 L84 35 Z', CC.corail) + C(74, 24, 3, CC.encre) + P('M30 46 Q44 38 54 50 Q42 56 30 46 Z', '#ffffff', 'opacity=".6"')); }
+function actCanards() {
+  const m = actModal('🦆 Pêche aux canards');
+  const play = () => {
+    const z = $('.act-zone', m); let got = 0; const goal = ACT_GOAL.canards;
+    z.innerHTML = `<p class="act-step">Attrape les canards qui passent !</p><div class="act-count">🦆 <b>0</b> / ${goal}</div><div class="act-stage pond"><div class="lane l1"></div><div class="lane l2"></div></div>`;
+    const lanes = $$('.lane', z), count = $('.act-count b', z); let k = 0;
+    const spawn = () => {
+      if (!alive(m) || got >= goal) { clearInterval(tm); return; }
+      const li = k++ % 2, lane = lanes[li]; const b = document.createElement('button'); b.className = 'duck'; b.innerHTML = duckSVG(Math.random() < .2 ? CC.lavande : CC.soleil);
+      b.style.animationDuration = (li ? 5.6 : 4.8) + 's';
+      b.addEventListener('animationend', () => b.remove());
+      b.addEventListener('click', () => { if (b.classList.contains('caught')) return; b.classList.add('caught'); got++; count.textContent = got; AU.sfx('squeak'); setTimeout(() => b.remove(), 300);
+        if (got >= goal) { clearInterval(tm); setTimeout(() => alive(m) && actWin(m, 'Super pêche !', play), 450); } });
+      lane.appendChild(b);
+    };
+    const tm = setInterval(spawn, 900); spawn();
+  };
+  play();
+}
+
+/* 7. maison du Père Noël : calendrier de l'Avent (une case par jour, on peut rattraper les jours oubliés) */
+const AVENT_PICS = ['⭐', '❄', '🎁', '🍭', '🦄', '🌟', '🐶', '💕', '🎵', '🐱', '🌈', '🧸', '🌸', '🎄', '👑', '🍰', '🫧', '🌙', '🎨', '🦸', '🐘', '🎉', '🎅', '🎄'];
+function actAvent() {
+  const m = actModal('🎁 Calendrier de l’Avent');
+  const draw = () => {
+    const a = aventState(), n = daysToXmas();
+    $('.act-zone', m).innerHTML = `<p class="act-step">${n > 0 ? `Plus que ${n} dodo${n > 1 ? 's' : ''} avant Noël ! Ouvre la case du jour.` : 'Joyeux Noël ! Ho ho ho !'}</p><div class="avent">${Array.from({ length: 24 }, (_, i) => { const d = i + 1, op = a.open[d], ok = aventOpenable(d);
+      return `<button class="door ${op ? 'open' : ok ? 'ready' : ''} ${d === 24 ? 'big' : ''}" data-d="${d}">${op ? `<span class="gift">${AVENT_PICS[i]}</span>` : `<b>${d}</b>`}</button>`; }).join('')}</div>`;
+  };
+  draw();
+  m.addEventListener('click', (e) => {
+    const b = e.target.closest('.door'); if (!b) return; const d = +b.dataset.d, a = aventState();
+    if (a.open[d]) { AU.sfx('click'); return; }
+    if (!aventOpenable(d)) { AU.sfx('wrong'); toast(`Patience ! Cette case s’ouvre le ${d} décembre.`); return; }
+    a.open[d] = true; const n = d === 24 ? STARS.AVENT_24 : STARS.AVENT_DAY; addStars(n); AU.sfx(d === 24 ? 'tada' : 'sparkle');
+    draw(); const nb = $(`.door[data-d="${d}"]`, m); nb.classList.add('just'); floatPics(nb, '⭐', 3, 50, 30);
+    if (d === 24) confetti(60);
+    toast(`+${n} étoiles !`);
+    const cal = Object.values(S.objects).find(o => o.ref === 'calendrier-avent'); if (cal) rerenderObj(cal.id);
+  });
+}
+document.getElementById('btn-stars').innerHTML = STAR_SVG + '<b id="star-n">0</b>';
+document.getElementById('btn-stars').addEventListener('click', () => { AU.sfx('click'); openShop('etoiles'); });
 </script>
 <script>/* ===== Pictos Englota Ville =====
    Charte : « Pas d'emoji : leur style change d'un appareil à l'autre ».
@@ -2878,6 +3326,10 @@ const PIC = (() => {
     '➖': l('M10 24 H38', 'currentColor', 6),
     '⌫': p('M17 9 H40 A5 5 0 0 1 45 14 V34 A5 5 0 0 1 40 39 H17 L4 24 Z', 'none', S(3.5, 'currentColor')) + l('M23 17 L35 31', 'currentColor', 4) + l('M35 17 L23 31', 'currentColor', 4),
     '🏡': r(32, 8, 6, 12, 1.5, CO) + r(9, 23, 30, 20, 3, W) + p('M4 25 L24 6 L44 25 Z', CO) + r(15, 30, 8, 13, 3, P2) + r(27, 29, 7, 7, 1.5, CC),
+    '🥚': e(24, 26, 15, 19, W) + e(19, 18, 3.5, 5, CC, ''),
+    '🐚': p('M24 42 L6 22 Q8 6 24 6 Q40 6 42 22 Z', CO) + l('M24 42 V10 M24 42 L14 12 M24 42 L34 12 M24 42 L8 22 M24 42 L40 22', K, 2.5),
+    '🦆': e(22, 32, 18, 11, SO) + c(34, 18, 9, SO) + p('M42 17 L48 20 L42 23 Z', CO) + dot(36, 16, 2, K) + l('M12 30 Q20 24 28 32', K, 2.5),
+    '🏰': r(6, 22, 12, 22, 2, '#f2c774') + r(30, 22, 12, 22, 2, '#f2c774') + r(15, 14, 18, 30, 2, '#f8dc9a') + p('M20 44 V36 A4 4 0 0 1 28 36 V44 Z', P3) + l('M24 14 V4', K, 2.5) + p('M25 4 L34 7 L25 10 Z', CO),
     '😊': c(24, 24, 19, SO) + l('M15 21 Q18 17 21 21', K, 2.5) + l('M27 21 Q30 17 33 21', K, 2.5) + smile(28, 7) + dot(13, 28, 3, CO) + dot(35, 28, 3, CO),
   };
   /* tokens d'emoji, du plus long au plus court (les séquences ZWJ d'abord) ; FE0F (variation) ignoré */
